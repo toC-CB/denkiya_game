@@ -29,7 +29,7 @@ Widget _buildTitlePage(PlayerProvider provider) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('shows title, player summary, and navigation buttons', (
+  testWidgets('shows title, status bar, shortcuts, and bottom navigation', (
     tester,
   ) async {
     final provider = await _createPlayerProvider();
@@ -37,36 +37,46 @@ void main() {
 
     expect(find.text('町の電気屋さん物語'), findsOneWidget);
     expect(find.text('電気工事士から伝説の電工士へ'), findsOneWidget);
-    expect(find.text('レベル'), findsOneWidget);
+    expect(find.text('Lv'), findsOneWidget);
     expect(find.text('Lv 4'), findsOneWidget);
     expect(find.text('所持金'), findsOneWidget);
     expect(find.text('24680円'), findsOneWidget);
     expect(find.text('ギルドランク'), findsOneWidget);
     expect(find.text('取得資格数'), findsOneWidget);
     expect(find.text('2件'), findsOneWidget);
-    expect(find.text('ゲーム開始'), findsOneWidget);
+    expect(find.text('⚡ 現場へ ⚡'), findsOneWidget);
     expect(find.text('資格一覧'), findsOneWidget);
-    expect(find.text('案件一覧'), findsOneWidget);
+    expect(find.text('施工管理'), findsOneWidget);
     expect(find.text('工具ショップ'), findsOneWidget);
+    expect(find.text('通信の仕事'), findsOneWidget);
+    expect(find.text('最近の出来事'), findsOneWidget);
+    expect(find.text('ホーム'), findsOneWidget);
+    expect(find.text('案件'), findsOneWidget);
+    expect(find.text('資格'), findsOneWidget);
+    expect(find.text('工具'), findsOneWidget);
+    expect(find.text('プロフィール'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     provider.dispose();
   });
 
-  testWidgets('game start opens the existing HomePage', (tester) async {
+  testWidgets('main action opens StagePage', (tester) async {
     final provider = await _createPlayerProvider();
     await tester.pumpWidget(_buildTitlePage(provider));
 
-    await tester.tap(find.text('ゲーム開始'));
+    await tester.tap(find.text('⚡ 現場へ ⚡'));
     await tester.pumpAndSettle();
 
-    expect(find.text('電工ギルド'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: find.text('現場クエスト')),
+      findsOneWidget,
+    );
 
     await tester.pumpWidget(const SizedBox.shrink());
     provider.dispose();
   });
 
-  testWidgets('title buttons open the existing feature pages', (tester) async {
+  testWidgets('side shortcuts open the existing feature pages', (tester) async {
     final provider = await _createPlayerProvider();
     await tester.pumpWidget(_buildTitlePage(provider));
 
@@ -74,23 +84,17 @@ void main() {
     await tester.tap(find.text('資格一覧'));
     await tester.pumpAndSettle();
     expect(
-      find.descendant(
-        of: find.byType(AppBar),
-        matching: find.text('資格一覧'),
-      ),
+      find.descendant(of: find.byType(AppBar), matching: find.text('資格一覧')),
       findsOneWidget,
     );
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('案件一覧'));
-    await tester.tap(find.text('案件一覧'));
+    await tester.ensureVisible(find.text('施工管理'));
+    await tester.tap(find.text('施工管理'));
     await tester.pumpAndSettle();
     expect(
-      find.descendant(
-        of: find.byType(AppBar),
-        matching: find.text('現場クエスト'),
-      ),
+      find.descendant(of: find.byType(AppBar), matching: find.text('現場クエスト')),
       findsOneWidget,
     );
     await tester.pageBack();
@@ -100,12 +104,32 @@ void main() {
     await tester.tap(find.text('工具ショップ'));
     await tester.pumpAndSettle();
     expect(
-      find.descendant(
-        of: find.byType(AppBar),
-        matching: find.text('工具ショップ'),
-      ),
+      find.descendant(of: find.byType(AppBar), matching: find.text('工具ショップ')),
       findsOneWidget,
     );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('通信の仕事'));
+    await tester.tap(find.text('通信の仕事'));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: find.text('現場クエスト')),
+      findsOneWidget,
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    provider.dispose();
+  });
+
+  testWidgets('profile navigation opens the existing HomePage', (tester) async {
+    final provider = await _createPlayerProvider();
+    await tester.pumpWidget(_buildTitlePage(provider));
+
+    await tester.tap(find.text('プロフィール'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('電工ギルド'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     provider.dispose();
