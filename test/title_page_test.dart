@@ -99,6 +99,7 @@ void main() {
           .first,
     );
     expect(characterFrame.fit, BoxFit.cover);
+    expect(characterFrame.alignment, Alignment.topCenter);
 
     final stageButtonImage = tester.widget<Image>(
       find.byKey(const ValueKey('stage-button-image')),
@@ -127,12 +128,12 @@ void main() {
     expect(buttonRect.width, closeTo((400 - 24) * 0.34, 0.5));
     expect(buttonRect.height, closeTo(buttonRect.width, 0.5));
     expect(titleRect.bottom, lessThan(characterRect.top));
-    expect(characterRect.top, greaterThan(characterStageStackRect.top + 250));
+    expect(characterRect.top, closeTo(characterStageStackRect.top, 0.5));
     expect(
       characterViewport.width! / characterViewport.height!,
       closeTo(1.20, 0.01),
     );
-    expect(buttonRect.top, lessThan(characterRect.bottom));
+    expect(buttonRect.top, closeTo(characterRect.bottom, 0.5));
     expect(buttonRect.bottom, greaterThan(characterRect.top));
     expect(buttonRect.bottom, closeTo(characterStageStackRect.bottom, 0.5));
 

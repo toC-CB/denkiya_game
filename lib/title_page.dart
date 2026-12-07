@@ -92,7 +92,6 @@ class TitlePage extends StatelessWidget {
                   180.0,
                   (constraints.maxWidth - 24) * 0.34,
                 );
-                const characterOffset = 220.0;
                 final reportWidth = math.min(
                   150.0,
                   math.max(120.0, constraints.maxWidth * 0.34),
@@ -101,6 +100,7 @@ class TitlePage extends StatelessWidget {
                   240.0,
                   math.max(180.0, characterHeight * 0.35),
                 );
+                final reportTop = characterHeight * 0.47;
                 return SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(12, 4, 12, 72),
                   child: Column(
@@ -117,17 +117,14 @@ class TitlePage extends StatelessWidget {
                           alignment: Alignment.bottomCenter,
                           children: [
                             Positioned(
-                              top: characterOffset,
+                              top: 0,
                               left: 0,
                               right: 0,
                               height: characterHeight,
-                              child: Transform.translate(
-                                offset: const Offset(0, 80),
-                                child: _HomeCharacter(height: characterHeight),
-                              ),
+                              child: _HomeCharacter(height: characterHeight),
                             ),
                             Positioned(
-                              top: characterOffset + characterHeight * 0.12,
+                              top: reportTop,
                               right: 0,
                               width: reportWidth,
                               height: reportHeight,
@@ -499,7 +496,7 @@ class _HomeCharacter extends StatelessWidget {
             height: height,
             child: FittedBox(
               fit: BoxFit.cover,
-              alignment: Alignment.center,
+              alignment: Alignment.topCenter,
               child: Image.asset(
                 'assets/images/home_character.png',
                 key: const ValueKey('home-character-image'),
