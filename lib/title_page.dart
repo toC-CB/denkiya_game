@@ -56,7 +56,7 @@ class TitlePage extends StatelessWidget {
         children: [
           Positioned.fill(
             child: Image.asset(
-              'assets/images/title_background.jpg',
+              'assets/images/home_background.png',
               key: const ValueKey('home-background'),
               fit: BoxFit.cover,
             ),
@@ -81,11 +81,13 @@ class TitlePage extends StatelessWidget {
             bottom: false,
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final currentButtonSize =
-                    math.min(258.0, (constraints.maxWidth - 24) * 0.7) * 0.6;
-                final buttonSize = math.min(
-                  currentButtonSize * 0.75,
-                  constraints.maxHeight * 0.25,
+                final characterHeight = math.min(
+                  250.0,
+                  constraints.maxHeight * 0.34,
+                );
+                final stageButtonSize = math.min(
+                  280.0,
+                  (constraints.maxWidth - 24) * 0.5,
                 );
 
                 return SingleChildScrollView(
@@ -95,16 +97,14 @@ class TitlePage extends StatelessWidget {
                       _TopStatusBar(player: player),
                       const SizedBox(height: 12),
                       const _TitleBrand(),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        key: const ValueKey('title-main-stage-button'),
-                        width: buttonSize,
-                        height: buttonSize,
-                        child: _MainStageButton(
-                          onTap: () => _pushPage(context, const StagePage()),
-                        ),
+                      const SizedBox(height: 8),
+                      _HomeCharacter(height: characterHeight),
+                      const SizedBox(height: 8),
+                      _StageButton(
+                        size: stageButtonSize,
+                        onTap: () => _pushPage(context, const StagePage()),
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: constraints.maxHeight * 0.12),
                       _ShortcutGrid(actions: shortcuts),
                       const SizedBox(height: 12),
                       _RecentActivity(evaluations: recentEvaluations),
@@ -432,63 +432,49 @@ class _ShortcutAction extends StatelessWidget {
   }
 }
 
-class _MainStageButton extends StatelessWidget {
-  final VoidCallback onTap;
+class _HomeCharacter extends StatelessWidget {
+  final double height;
 
-  const _MainStageButton({required this.onTap});
+  const _HomeCharacter({required this.height});
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: Ink(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFFFFD66B), Color(0xFFEDA52D)],
+    return SizedBox(
+      height: height,
+      child: Image.asset(
+        'assets/images/home_character.png',
+        key: const ValueKey('home-character-image'),
+        fit: BoxFit.contain,
+        semanticLabel: '若手電気工事士',
+      ),
+    );
+  }
+}
+
+class _StageButton extends StatelessWidget {
+  final double size;
+  final VoidCallback onTap;
+
+  const _StageButton({required this.size, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: '現場へ',
+      child: SizedBox(
+        key: const ValueKey('title-main-stage-button'),
+        width: size,
+        height: size,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            child: Image.asset(
+              'assets/images/stage_button.png',
+              key: const ValueKey('stage-button-image'),
+              fit: BoxFit.contain,
             ),
-            border: Border.all(color: const Color(0xFFFFF1C5), width: 4),
-            boxShadow: [
-              BoxShadow(
-                color: GameTheme.guildBorder.withValues(alpha: 0.55),
-                blurRadius: 16,
-                spreadRadius: 1,
-              ),
-              const BoxShadow(
-                color: Colors.black54,
-                blurRadius: 7,
-                offset: Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.electrical_services_rounded,
-                color: GameTheme.guildBackground,
-                size: 19,
-              ),
-              const SizedBox(height: 2),
-              const FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  '⚡ 現場へ ⚡',
-                  maxLines: 1,
-                  style: TextStyle(
-                    color: GameTheme.guildBackground,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ),
-            ],
           ),
         ),
       ),

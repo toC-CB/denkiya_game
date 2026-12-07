@@ -24,4 +24,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/images/home_background.png
+    - assets/images/home_character.png
+    - assets/images/stage_button.png
     - assets/images/title_background.jpg

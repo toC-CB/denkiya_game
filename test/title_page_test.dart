@@ -51,7 +51,6 @@ void main() {
     expect(find.text('体力'), findsOneWidget);
     expect(find.text('74/100'), findsOneWidget);
     expect(find.text('保有資格'), findsNothing);
-    expect(find.text('⚡ 現場へ ⚡'), findsOneWidget);
     expect(find.text('資格一覧'), findsOneWidget);
     expect(find.text('施工管理'), findsOneWidget);
     expect(find.text('工具ショップ'), findsOneWidget);
@@ -68,19 +67,41 @@ void main() {
     );
     expect(
       (background.image as AssetImage).assetName,
-      'assets/images/title_background.jpg',
+      'assets/images/home_background.png',
     );
     expect(background.fit, BoxFit.cover);
 
+    final character = tester.widget<Image>(
+      find.byKey(const ValueKey('home-character-image')),
+    );
+    expect(
+      (character.image as AssetImage).assetName,
+      'assets/images/home_character.png',
+    );
+    expect(character.fit, BoxFit.contain);
+
+    final stageButtonImage = tester.widget<Image>(
+      find.byKey(const ValueKey('stage-button-image')),
+    );
+    expect(
+      (stageButtonImage.image as AssetImage).assetName,
+      'assets/images/stage_button.png',
+    );
+    expect(stageButtonImage.fit, BoxFit.contain);
+
+    final titleRect = tester.getRect(
+      find.byKey(const ValueKey('title-brand-gradient')),
+    );
+    final characterRect = tester.getRect(
+      find.byKey(const ValueKey('home-character-image')),
+    );
     final buttonRect = tester.getRect(
       find.byKey(const ValueKey('title-main-stage-button')),
     );
-    expect(buttonRect.width, closeTo(258 * 0.45, 0.5));
-    expect(buttonRect.height, closeTo(258 * 0.45, 0.5));
-    expect(
-      buttonRect.height,
-      lessThanOrEqualTo(tester.view.physicalSize.height * 0.25),
-    );
+    expect(buttonRect.width, closeTo(400 * 0.5 - 12, 0.5));
+    expect(buttonRect.height, closeTo(buttonRect.width, 0.5));
+    expect(titleRect.bottom, lessThan(characterRect.top));
+    expect(characterRect.bottom, lessThan(buttonRect.top));
 
     final qualificationRect = tester.getRect(find.text('資格一覧'));
     final constructionRect = tester.getRect(find.text('施工管理'));
@@ -90,6 +111,7 @@ void main() {
     expect(toolRect.center.dx, greaterThan(200));
     expect(constructionRect.center.dx, lessThan(200));
     expect(telecomRect.center.dx, greaterThan(200));
+    expect(buttonRect.bottom, lessThan(qualificationRect.top));
     expect(qualificationRect.center.dy, lessThan(constructionRect.center.dy));
 
     expect(tester.takeException(), isNull);
@@ -102,7 +124,7 @@ void main() {
     final provider = await _createPlayerProvider();
     await tester.pumpWidget(_buildTitlePage(provider));
 
-    await tester.tap(find.text('⚡ 現場へ ⚡'));
+    await tester.tap(find.byKey(const ValueKey('title-main-stage-button')));
     await tester.pumpAndSettle();
 
     expect(
