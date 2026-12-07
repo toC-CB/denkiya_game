@@ -1,490 +1,291 @@
-電気工事士育成RPG - AGENTS.md
-プロジェクト概要
+# AGENTS.md
 
-本プロジェクトは Flutter 製の
+## プロジェクト概要
 
-「電気工事士育成RPG」
+本プロジェクトは Flutter 製の電気工事士キャリアシミュレーションゲームである。
 
-を開発する。
+プレイヤーは
 
-目的はクイズアプリではなく、
+- 勉強
+- 資格取得
+- 工具購入
+- 現場受注
+- レベルアップ
+- 信頼度向上
+- 昇格
 
-現場を周回 ↓ 経験値獲得 ↓ レベルアップ ↓ 工具購入 ↓ 上位現場解放
+を繰り返しながら電気工事士として成長する。
 
-を繰り返す RPG を作ること。
+実装は以下の方針に従うこと。
 
-ドラクエ方式を採用する。
+--------------------------------------------------
+基本方針
+--------------------------------------------------
 
-言語ルール
-日本語で回答する
-日本語で説明する
-日本語で提案する
-出力ルール
+機能追加よりも
 
-差分修正禁止
+- 保守性
+- 拡張性
+- テスト容易性
 
-部分修正禁止
+を優先する。
 
-必ずファイル全文を出力すること
+未来の拡張を前提に設計すること。
 
-Ctrl+A Delete 貼り付け
+ただし、
 
-で置換可能な状態にすること
+Future Task
 
-会話履歴依存禁止
+として定義されているものは勝手に実装しない。
 
-以下の表現は禁止
+--------------------------------------------------
+アーキテクチャ
+--------------------------------------------------
 
-先ほど
-前回
-以前のコード
-上記コード
-過去の実装
-既存の内容
+依存方向は以下に統一する。
 
-必要な情報は AGENTS.md に明記すること。
-
-────────────────────────
-
-ここまで貼り付けて保存してください。
-
-保存後に
-
-PowerShell
-type AGENTS.md
-
-を実行して結果を見せてください。
-
-正しく貼り付けられたことを確認したら、第2ブロック（PlayerModel、StageModel、MissionModel）を続けます。
-
-長いAGENTS.mdを一度にやると VS Code やブラウザ側が勝手にMarkdown化することがあるので、安全に分割して進めましょう。
-プレイヤー設計
-PlayerModel
-
-保持項目
-
-money
-
-exp
-
-level
-
-tools
-
-licenses
-
-clearedMissions
-
-rewardedMissions
-
-レベルシステム
-
-レベル計算式
-
-level = exp ~/ 100 + 1
-
-例
-
-0 EXP → Lv1
-
-100 EXP → Lv2
-
-200 EXP → Lv3
-
-300 EXP → Lv4
-
-500 EXP → Lv6
-
-1000 EXP → Lv11
-
-Tool購入ルール
-
-購入成功時は
-
-所持金を減算
-Toolを追加
-Save実行
-notifyListeners実行
-
-を行う
-
-Mission成功ルール
-
-Mission成功時は
-
-rewardMoney付与
-rewardExp付与
-Save実行
-レベル再計算
-
-を行う
-
-StageModel
-
-保持項目
-
-id
-
-name
-
-reward
-
-exp
-
-requiredLevel
-
-requiredTool
-
-StageModel
-
-class StageModel {
-
-final String id;
-
-final String name;
-
-final int reward;
-
-final int exp;
-
-final int requiredLevel;
-
-final String? requiredTool;
-
-}
-
-MissionModel
-
-保持項目
-
-id
-
-stageId
-
-type
-
-title
-
-question
-
-choices
-
-answer
-
-rewardMoney
-
-rewardExp
-
-measurementValues
-
-dragTargets
-
-MissionModel
-
-class MissionModel {
-
-final String id;
-
-final String stageId;
-
-final MissionType type;
-
-final String title;
-
-final String question;
-
-final List choices;
-
-final String answer;
-
-final int rewardMoney;
-
-final int rewardExp;
-
-final Map<String, String>? measurementValues;
-
-final List? dragTargets;
-
-}
-Stage と Mission の紐付け
-
-Mission と Stage は id で紐付ける
-
-禁止
-
-missions[index]
-
-使用する方式
-
-missions.where( (m) => m.stageId == stage.id, )
-
-ランダム出題
-
-dart:math を使用する
-
-使用例
-
-final mission = matchingMissions[ Random().nextInt( matchingMissions.length, ) ];
-
-現場解放条件
-
-現場解放は
-
-requiredLevel
-
-AND
-
-requiredTool
-
-で判定する
-
-例
-
-Lv5
-
-絶縁抵抗計
-
+Page
 ↓
-
-漏電調査解放
-
-案件ID一覧
-
-lighting
-
-照明交換
-
-outlet
-
-コンセント交換
-
-leakage
-
-漏電調査
-
-aircon_circuit
-
-エアコン専用回路施工
-
-aircon_install
-
-エアコン設置
-
-panel
-
-分電盤交換
-
-ground
-
-接地工事
-
-motor
-
-三相モータ取付
-
-thermal
-
-工場異常発熱調査
-
-high_voltage
-
-高圧受電設備点検
-
-Mission構成
-
-1案件につき5問
-
-例
-
-lighting_001
-
-lighting_002
-
-lighting_003
-
-lighting_004
-
-lighting_005
-
-すべて
-
-stageId = lighting
-
-で管理する
-現在実装済み
-モデル
-PlayerModel
-StageModel
-MissionModel
-ToolModel
 Provider
-PlayerProvider
+↓
 Repository
-StageRepository
-MissionRepository
-ToolRepository
-Service
-SaveService
-画面
-Home
-ToolShopPage
-StagePage
-MissionPage
-RewardPage
-PuzzlePage
-LeakagePage
-実装済み機能
-Tool購入
-所持金管理
-EXP管理
-レベル計算
-Save
-Load
-Stage解放
-requiredLevel
-requiredTool
-Stage-Mission id紐付け
-ランダム出題
-進行中
-MissionRepository
-
-現在
-
-4案件
-
-lighting
-outlet
-leakage
-aircon_circuit
-
-実装中
-
-ランダム出題
-
-実装済み
-
-今後拡張予定
-
-今後実装予定
-Mission拡張
-
-4案件 × 5問
-
 ↓
-
-20問
-
-案件拡張
-
-10案件 × 5問
-
-↓
-
-50問以上
-
-レベル解放
-
-Lv
-
-↓
-
-案件解放
-
-Tool解放
-
-Tool
-
-↓
-
-案件解放
-
-ライセンス機能
-
-第二種電気工事士
-
-第一種電気工事士
-
-消防設備士
-
-など
-
-パズル化
-
-照明交換
-
-↓
-
-配線パズル
-
-コンセント交換
-
-↓
-
-結線パズル
-
-漏電調査
-
-↓
-
-回路切り分けパズル
-
-エアコン工事
-
-↓
-
-専用回路パズル
-
-Agent実装ルール
-
-コード生成前に
-
-必ず
-
 Model
-Provider
-Repository
-Service
 
-との整合性を確認すること
+Page から Repository を直接呼ばないこと。
 
-変更対象ファイル一覧を提示すること
+Page から SaveService を直接呼ばないこと。
 
-存在確認していない
+ゲームロジックは Provider または Service に配置すること。
 
-クラス
-プロパティ
-メソッド
+--------------------------------------------------
+PlayerModel変更ルール
+--------------------------------------------------
 
-を参照しないこと
+PlayerModelへ項目追加時は必ず確認する。
 
-品質管理
+対象
+
+- PlayerModel
+- copyWith
+- initial()
+- SaveService.save
+- SaveService.load
+- テスト
+
+上記を同時に更新すること。
+
+1箇所のみ更新は禁止。
+
+--------------------------------------------------
+SaveServiceルール
+--------------------------------------------------
+
+セーブデータの後方互換を維持すること。
+
+新規項目追加時
+
+必ずデフォルト値を用意する。
+
+例
+
+prefs.getInt('trust')
+??
+PlayerModel.initialTrust
+
+既存ユーザーのセーブデータ破壊は禁止。
+
+--------------------------------------------------
+Providerルール
+--------------------------------------------------
+
+状態変更は Provider 経由で行う。
+
+UIからModelを直接変更しない。
+
+PlayerModel更新は
+
+copyWith
+
+経由とする。
+
+--------------------------------------------------
+Repositoryルール
+--------------------------------------------------
+
+Repositoryは永続データや定義データのみ管理する。
+
+Repository内にUIロジックを書かない。
+
+--------------------------------------------------
+UIルール
+--------------------------------------------------
+
+既存デザインとの統一性を維持する。
+
+優先順位
+
+1. 既存コンポーネント再利用
+2. 共通Widget化
+3. 新規Widget作成
+
+使い捨てWidgetの乱立は禁止。
+
+--------------------------------------------------
+実装ルール
+--------------------------------------------------
+
+実装前に必ず提示すること。
+
+- 変更対象ファイル一覧
+- 依存関係
+- 影響範囲
+
+提示後に実装開始する。
+
+--------------------------------------------------
+コード品質ルール
+--------------------------------------------------
+
+実装後は必ず実施する。
 
 flutter analyze
 
-が通ること
+flutter test
 
-コンパイル可能な状態を維持すること
+エラー0件
 
-エラーゼロを優先すること
+Warning0件
 
-絶対禁止
+必須
 
-差分修正
+問題がある場合は修正してから出力する。
 
-部分修正
+--------------------------------------------------
+テストルール
+--------------------------------------------------
 
-推測実装
+新機能追加時はテスト必須。
 
-会話履歴依存
+最低1件以上追加すること。
 
-missions[index]
+対象
 
-存在しないプロパティ参照
+- Unit Test
+- Widget Test
 
-存在しないメソッド呼び出し
+いずれか必須
 
-「ここだけ変更してください」
+実装のみは禁止。
 
-という回答
+--------------------------------------------------
+ゲームシステムルール
+--------------------------------------------------
 
-必ずファイル全文で出力すること
+資格取得
+
+↓
+
+案件解放
+
+↓
+
+案件受注
+
+↓
+
+報酬
+
+↓
+
+レベルアップ
+
+↓
+
+信頼度向上
+
+のゲームループを維持する。
+
+新規機能はこのループを壊してはならない。
+
+--------------------------------------------------
+Future Taskルール
+--------------------------------------------------
+
+Future Task
+
+Future Backlog
+
+今後実装予定
+
+などと記載された内容は
+
+明示的な実装指示があるまで実装禁止。
+
+先回り実装禁止。
+
+--------------------------------------------------
+出力ルール
+--------------------------------------------------
+
+変更ファイル全文を出力する場合
+
+ファイルごとに分割しない。
+
+1回でコピペ可能な形式で出力すること。
+
+形式
+
+// ===== lib/models/player_model.dart =====
+
+（コード全文）
+
+// ===== lib/providers/player_provider.dart =====
+
+（コード全文）
+
+のように、
+
+ファイル区切りのみ付与して連続出力すること。
+
+--------------------------------------------------
+レビュー出力ルール
+--------------------------------------------------
+
+コードレビュー時は
+
+🔴 修正必須
+
+🟡 改善推奨
+
+🟢 問題なし
+
+に分類すること。
+
+--------------------------------------------------
+禁止事項
+--------------------------------------------------
+
+以下は禁止。
+
+- 未使用コード追加
+- TODO放置
+- 未使用import追加
+- analyze warning放置
+- テスト失敗状態で完了報告
+- Future Taskの先回り実装
+- PageからRepository直接呼び出し
+- SaveService互換性破壊
+
+--------------------------------------------------
+完了条件
+--------------------------------------------------
+
+実装完了とは
+
+- 要求機能実装
+- flutter analyze成功
+- flutter test成功
+- 変更ファイル全文出力
+
+を満たした状態を指す。

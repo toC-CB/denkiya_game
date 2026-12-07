@@ -1,11 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'game_theme.dart';
+import 'models/job_evaluation_model.dart';
 import 'providers/player_provider.dart';
 
 class RewardPage extends StatelessWidget {
-  const RewardPage({super.key});
+  final JobEvaluation evaluation;
+
+  const RewardPage({super.key, required this.evaluation});
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +64,42 @@ class RewardPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 20),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 16,
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.workspace_premium_rounded,
+                          color: GameTheme.gold,
+                          size: 30,
+                        ),
+                        const SizedBox(width: 12),
+                        const Expanded(
+                          child: Text(
+                            '案件評価',
+                            style: TextStyle(
+                              color: GameTheme.ink,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          evaluation.rank.name,
+                          style: const TextStyle(
+                            color: GameTheme.violet,
+                            fontSize: 24,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(

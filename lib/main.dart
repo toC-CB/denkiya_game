@@ -1,10 +1,15 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'game_theme.dart';
 import 'models/guild_rank.dart';
 import 'providers/player_provider.dart';
+import 'qualification_page.dart';
+import 'services/guild_rank_service.dart';
 import 'stage_page.dart';
+import 'title_page.dart';
 import 'tool_shop_page.dart';
 
 Future<void> main() async {
@@ -29,7 +34,7 @@ class DenkiyaApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: GameTheme.light,
-      home: const HomePage(),
+      home: TitlePage(homePageBuilder: (_) => const HomePage()),
     );
   }
 }
@@ -44,49 +49,122 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   late final PlayerProvider _playerProvider;
   late int _lastObservedLevel;
-  bool _isLevelingUp = false;
+  late int _lastObservedExp;
+  late GuildRank _lastObservedHighestGuildRank;
+  final List<
+    ({
+      int oldLevel,
+      int newLevel,
+      GuildRank oldHighestGuildRank,
+      GuildRank newHighestGuildRank,
+    })
+  >
+  _pendingProgressions = [];
+  Timer? _expGlowTimer;
+  bool _isExpGlowing = false;
+  bool _isShowingProgression = false;
+  bool _progressionCallbackScheduled = false;
 
   @override
   void initState() {
     super.initState();
     _playerProvider = context.read<PlayerProvider>();
     _lastObservedLevel = _playerProvider.level;
+    _lastObservedExp = _playerProvider.exp;
+    _lastObservedHighestGuildRank = _playerProvider.highestGuildRank;
     _playerProvider.addListener(_handlePlayerUpdate);
   }
 
   @override
   void dispose() {
+    _expGlowTimer?.cancel();
     _playerProvider.removeListener(_handlePlayerUpdate);
     super.dispose();
   }
 
   void _handlePlayerUpdate() {
     final newLevel = _playerProvider.level;
-    if (newLevel <= _lastObservedLevel) {
+    final newExp = _playerProvider.exp;
+    final newHighestGuildRank = _playerProvider.highestGuildRank;
+    final oldLevel = _lastObservedLevel;
+    final oldExp = _lastObservedExp;
+    final oldHighestGuildRank = _lastObservedHighestGuildRank;
+    _lastObservedLevel = newLevel;
+    _lastObservedExp = newExp;
+    _lastObservedHighestGuildRank = newHighestGuildRank;
+
+    if (newExp > oldExp) {
+      _expGlowTimer?.cancel();
+      setState(() {
+        _isExpGlowing = true;
+      });
+      _expGlowTimer = Timer(const Duration(milliseconds: 700), () {
+        if (!mounted) return;
+        setState(() {
+          _isExpGlowing = false;
+        });
+      });
+    }
+
+    if (newLevel > oldLevel ||
+        newHighestGuildRank.index > oldHighestGuildRank.index) {
+      _pendingProgressions.add((
+        oldLevel: oldLevel,
+        newLevel: newLevel,
+        oldHighestGuildRank: oldHighestGuildRank,
+        newHighestGuildRank: newHighestGuildRank,
+      ));
+      _scheduleProgressionDialogs();
+    }
+  }
+
+  void _scheduleProgressionDialogs() {
+    if (_isShowingProgression ||
+        _progressionCallbackScheduled ||
+        _pendingProgressions.isEmpty) {
       return;
     }
 
-    final oldLevel = _lastObservedLevel;
-    _lastObservedLevel = newLevel;
-
-    setState(() {
-      _isLevelingUp = true;
-    });
-
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
+    _progressionCallbackScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _progressionCallbackScheduled = false;
       if (!mounted) return;
-
-      await _showProgressionEvents(oldLevel, newLevel);
-
-      if (!mounted) return;
-      setState(() {
-        _isLevelingUp = false;
-      });
+      unawaited(_showPendingProgressionDialogs());
     });
   }
 
-  Future<void> _showProgressionEvents(int oldLevel, int newLevel) async {
-    for (final unlockedRank in ranksUnlockedBetween(oldLevel, newLevel)) {
+  Future<void> _showPendingProgressionDialogs() async {
+    if (_isShowingProgression || _pendingProgressions.isEmpty) return;
+
+    _isShowingProgression = true;
+    try {
+      while (mounted && _pendingProgressions.isNotEmpty) {
+        final progression = _pendingProgressions.removeAt(0);
+        await _showProgressionEvents(
+          progression.oldLevel,
+          progression.newLevel,
+          progression.oldHighestGuildRank,
+          progression.newHighestGuildRank,
+        );
+      }
+    } finally {
+      _isShowingProgression = false;
+      if (mounted) {
+        _scheduleProgressionDialogs();
+      }
+    }
+  }
+
+  Future<void> _showProgressionEvents(
+    int oldLevel,
+    int newLevel,
+    GuildRank oldHighestGuildRank,
+    GuildRank newHighestGuildRank,
+  ) async {
+    for (final unlockedRank in GuildRankService.promotionsBetween(
+      oldHighestGuildRank,
+      newHighestGuildRank,
+    )) {
       if (!mounted) return;
 
       final previousRank = GuildRank.values[unlockedRank.index - 1];
@@ -113,10 +191,11 @@ class _HomePageState extends State<HomePage> {
             const _GuildCrest(size: 54),
             const SizedBox(height: 8),
             const Text(
-              'ギルド昇格',
+              '🛡⚡ ギルド昇格 ⚡🛡',
+              textAlign: TextAlign.center,
               style: TextStyle(
                 color: GameTheme.guildBorder,
-                fontSize: 23,
+                fontSize: 21,
                 fontWeight: FontWeight.w900,
               ),
             ),
@@ -147,18 +226,14 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
             const SizedBox(height: 14),
-            const Text(
-              'おめでとうございます！',
-              style: TextStyle(
-                color: GameTheme.guildText,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 8),
             Text(
-              promotionMessageFor(newRank),
+              GuildRankService.promotionMessageFor(newRank),
               textAlign: TextAlign.center,
-              style: const TextStyle(color: GameTheme.guildMuted, height: 1.4),
+              style: const TextStyle(
+                color: GameTheme.guildText,
+                height: 1.4,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ],
         ),
@@ -235,8 +310,8 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final player = context.watch<PlayerProvider>();
-    final rank = rankForLevel(player.level);
-    final nextRank = nextRankForLevel(player.level);
+    final highestGuildRank = player.highestGuildRank;
+    final nextRank = GuildRankService.nextRank(highestGuildRank);
     final expInLevel = player.exp % 100;
     final remainingExp = 100 - expInLevel;
     final expProgress = expInLevel / 100;
@@ -284,16 +359,18 @@ class _HomePageState extends State<HomePage> {
                   color: GameTheme.guildCard,
                   borderRadius: BorderRadius.circular(26),
                   border: Border.all(
-                    color: GameTheme.guildBorder,
-                    width: _isLevelingUp ? 2.5 : 1.5,
+                    color: _isExpGlowing
+                        ? GameTheme.guildBorder
+                        : GameTheme.guildBorder.withValues(alpha: 0.65),
+                    width: _isExpGlowing ? 2.5 : 1.5,
                   ),
                   boxShadow: [
                     BoxShadow(
                       color: GameTheme.guildBorder.withValues(
-                        alpha: _isLevelingUp ? 0.6 : 0.12,
+                        alpha: _isExpGlowing ? 0.35 : 0.1,
                       ),
-                      blurRadius: _isLevelingUp ? 28 : 10,
-                      spreadRadius: _isLevelingUp ? 2 : 0,
+                      blurRadius: _isExpGlowing ? 24 : 10,
+                      spreadRadius: _isExpGlowing ? 1 : 0,
                     ),
                   ],
                 ),
@@ -302,86 +379,125 @@ class _HomePageState extends State<HomePage> {
                   children: [
                     Row(
                       children: [
-                        const _GuildCrest(size: 58),
+                        const _GuildCrest(size: 48),
                         const SizedBox(width: 14),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const Text(
-                                '電工ギルド所属',
+                                'プレイヤープロフィール',
+                                style: TextStyle(
+                                  color: GameTheme.guildText,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              const Text(
+                                '成長状況と所持情報',
                                 style: TextStyle(
                                   color: GameTheme.guildMuted,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              const SizedBox(height: 4),
-                              Text(
-                                rank.label,
-                                style: TextStyle(
-                                  color: rank.color,
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
                             ],
                           ),
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _PlayerTimeStat(
+                            title: 'レベル',
+                            value: 'Lv ${player.level}',
+                            icon: Icons.bolt_rounded,
                           ),
-                          decoration: BoxDecoration(
-                            color: GameTheme.guildBackground,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: rank.color),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _PlayerTimeStat(
+                            title: '経験値',
+                            value: '${player.exp} EXP',
+                            icon: Icons.auto_awesome_rounded,
                           ),
-                          child: Text(
-                            'Lv ${player.level}',
-                            style: TextStyle(
-                              color: rank.color,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w900,
-                            ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _PlayerTimeStat(
+                            title: '所持金',
+                            value: '${player.money}円',
+                            icon: Icons.account_balance_wallet_rounded,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _PlayerTimeStat(
+                            title: 'ギルドランク',
+                            value: highestGuildRank.label,
+                            icon: Icons.shield_rounded,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _PlayerTimeStat(
+                            title: '取得資格数',
+                            value: '${player.player.licenses.length}件',
+                            icon: Icons.workspace_premium_rounded,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _PlayerTimeStat(
+                            title: '所持工具数',
+                            value: '${player.tools.length}個',
+                            icon: Icons.handyman_rounded,
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 18),
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: GameTheme.guildBackground,
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.account_balance_wallet_rounded,
-                            color: GameTheme.guildBorder,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _PlayerTimeStat(
+                            title: '年齢',
+                            value: player.ageDisplay,
+                            icon: Icons.cake_rounded,
                           ),
-                          const SizedBox(width: 10),
-                          const Expanded(
-                            child: Text(
-                              '所持金',
-                              style: TextStyle(
-                                color: GameTheme.guildMuted,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _PlayerTimeStat(
+                            title: '経験',
+                            value: player.experienceDisplay,
+                            icon: Icons.work_history_rounded,
                           ),
-                          Text(
-                            '${player.money}円',
-                            style: const TextStyle(
-                              color: GameTheme.guildText,
-                              fontSize: 19,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    _PlayerTimeStat(
+                      title: '資格',
+                      value: player.currentQualification,
+                      icon: Icons.workspace_premium_rounded,
+                    ),
+                    const SizedBox(height: 12),
+                    _PlayerTimeStat(
+                      title: '信頼度',
+                      value: '${player.trust}',
+                      icon: Icons.star_rounded,
                     ),
                     const SizedBox(height: 18),
                     Row(
@@ -398,8 +514,8 @@ class _HomePageState extends State<HomePage> {
                         ),
                         Text(
                           '$remainingExp EXP',
-                          style: const TextStyle(
-                            color: GameTheme.expStart,
+                          style: TextStyle(
+                            color: _expProgressColor(expProgress),
                             fontSize: 20,
                             fontWeight: FontWeight.w900,
                           ),
@@ -408,6 +524,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                     const SizedBox(height: 9),
                     SizedBox(
+                      key: const Key('exp-progress-track'),
                       height: 15,
                       child: LayoutBuilder(
                         builder: (context, constraints) {
@@ -419,19 +536,18 @@ class _HomePageState extends State<HomePage> {
                                     color: GameTheme.guildBackground,
                                     borderRadius: BorderRadius.circular(20),
                                     border: Border.all(
-                                      color: _isLevelingUp
-                                          ? GameTheme.expStart.withValues(
-                                              alpha: 0.9,
-                                            )
+                                      color: _isExpGlowing
+                                          ? _expProgressColor(expProgress)
                                           : GameTheme.guildMuted.withValues(
                                               alpha: 0.25,
                                             ),
                                     ),
-                                    boxShadow: _isLevelingUp
+                                    boxShadow: _isExpGlowing
                                         ? [
                                             BoxShadow(
-                                              color: GameTheme.expStart
-                                                  .withValues(alpha: 0.55),
+                                              color: _expProgressColor(
+                                                expProgress,
+                                              ).withValues(alpha: 0.55),
                                               blurRadius: 16,
                                               spreadRadius: 1,
                                             ),
@@ -441,7 +557,6 @@ class _HomePageState extends State<HomePage> {
                                 ),
                               ),
                               TweenAnimationBuilder<double>(
-                                key: ValueKey(player.exp),
                                 tween: Tween<double>(
                                   begin: 0,
                                   end: expProgress,
@@ -452,21 +567,20 @@ class _HomePageState extends State<HomePage> {
                                   return Align(
                                     alignment: Alignment.centerLeft,
                                     child: Container(
+                                      key: const Key('exp-progress-fill'),
                                       width: constraints.maxWidth * value,
                                       height: 15,
                                       decoration: BoxDecoration(
-                                        gradient: const LinearGradient(
-                                          colors: [
-                                            GameTheme.expStart,
-                                            GameTheme.expEnd,
-                                          ],
+                                        gradient: GameTheme.expGradientFor(
+                                          expProgress,
                                         ),
                                         borderRadius: BorderRadius.circular(20),
-                                        boxShadow: _isLevelingUp
+                                        boxShadow: _isExpGlowing
                                             ? [
                                                 BoxShadow(
-                                                  color: GameTheme.expStart
-                                                      .withValues(alpha: 0.9),
+                                                  color: _expProgressColor(
+                                                    expProgress,
+                                                  ).withValues(alpha: 0.9),
                                                   blurRadius: 18,
                                                   spreadRadius: 2,
                                                 ),
@@ -497,8 +611,8 @@ class _HomePageState extends State<HomePage> {
                         ),
                         Text(
                           '$progressPercent%',
-                          style: const TextStyle(
-                            color: GameTheme.expStart,
+                          style: TextStyle(
+                            color: _expProgressColor(expProgress),
                             fontSize: 12,
                             fontWeight: FontWeight.w900,
                           ),
@@ -539,7 +653,9 @@ class _HomePageState extends State<HomePage> {
                           Text(
                             nextRank == null
                                 ? '最高ランク'
-                                : '${nextRank.label}  (Lv.${nextRank.minimumLevel})',
+                                : '${nextRank.label}  '
+                                      '(Lv.${nextRank.minimumLevel} / '
+                                      '信頼度${nextRank.minimumTrust})',
                             style: TextStyle(
                               color: nextRank?.color ?? GameTheme.guildBorder,
                               fontSize: 12,
@@ -585,12 +701,89 @@ class _HomePageState extends State<HomePage> {
                   );
                 },
               ),
+              const SizedBox(height: 11),
+              _GuildMenuCard(
+                title: '資格取得',
+                subtitle: '勉強して受験に申し込もう',
+                icon: Icons.workspace_premium_rounded,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const QualificationPage(),
+                    ),
+                  );
+                },
+              ),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+class _PlayerTimeStat extends StatelessWidget {
+  final String title;
+  final String value;
+  final IconData icon;
+
+  const _PlayerTimeStat({
+    required this.title,
+    required this.value,
+    required this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: GameTheme.guildBackground,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: GameTheme.guildBorder, size: 20),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: GameTheme.guildMuted,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  value,
+                  style: const TextStyle(
+                    color: GameTheme.guildText,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Color _expProgressColor(double progress) {
+  if (progress >= 0.95) {
+    return const Color(0xFFF97316);
+  }
+  if (progress >= 0.8) {
+    return GameTheme.guildBorder;
+  }
+  return GameTheme.expStart;
 }
 
 class _GuildCrest extends StatelessWidget {

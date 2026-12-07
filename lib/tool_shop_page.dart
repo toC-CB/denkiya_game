@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'data/tool_repository.dart';
@@ -107,6 +107,27 @@ class ToolShopPage extends StatelessWidget {
                             fontSize: 12,
                           ),
                         ),
+                        if (owned) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            '熟練度 ${player.toolProficiencyFor(tool.name)}/${player.maxToolProficiency}',
+                            style: const TextStyle(
+                              color: GameTheme.muted,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          LinearProgressIndicator(
+                            value:
+                                player.toolProficiencyFor(tool.name) /
+                                player.maxToolProficiency,
+                            minHeight: 5,
+                            borderRadius: BorderRadius.circular(8),
+                            color: GameTheme.violet,
+                            backgroundColor: GameTheme.lavender,
+                          ),
+                        ],
                       ],
                     ),
                   ),

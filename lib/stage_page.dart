@@ -1,12 +1,12 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'data/mission_repository.dart';
-import 'data/stage_repository.dart';
 import 'game_theme.dart';
 import 'mission_page.dart';
+import 'models/job_category.dart';
 import 'providers/player_provider.dart';
 
 class StagePage extends StatelessWidget {
@@ -15,6 +15,7 @@ class StagePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final player = context.watch<PlayerProvider>();
+    final availableStages = player.availableStages;
 
     return Scaffold(
       appBar: AppBar(title: const Text('現場クエスト')),
@@ -59,12 +60,17 @@ class StagePage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
-          ...StageRepository.stages.map((stage) {
-            final levelOk = player.level >= stage.requiredLevel;
-            final toolOk =
-                stage.requiredTool == null ||
-                player.tools.contains(stage.requiredTool);
-            final unlocked = levelOk && toolOk;
+          if (availableStages.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Text(
+                '資格を取得すると案件カテゴリが解放されます。',
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ...availableStages.map((stage) {
+            final rankOk = player.meetsRequiredGuildRank(stage);
+            final unlocked = player.canAccessStage(stage);
 
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -115,9 +121,7 @@ class StagePage extends StatelessWidget {
                             borderRadius: BorderRadius.circular(18),
                           ),
                           child: Icon(
-                            unlocked
-                                ? Icons.electrical_services_rounded
-                                : Icons.lock_rounded,
+                            _iconForCategory(stage.category),
                             color: Colors.white,
                             size: 28,
                           ),
@@ -127,6 +131,15 @@ class StagePage extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              Text(
+                                _labelForCategory(stage.category),
+                                style: const TextStyle(
+                                  color: GameTheme.muted,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
                               Text(
                                 stage.name,
                                 style: const TextStyle(
@@ -139,6 +152,8 @@ class StagePage extends StatelessWidget {
                               Text(
                                 unlocked
                                     ? '報酬 ${stage.reward}円  ・  ${stage.exp} EXP'
+                                    : !rankOk
+                                    ? '必要ランク：${stage.requiredGuildRank.label}'
                                     : '必要 Lv.${stage.requiredLevel}'
                                           '${stage.requiredTool == null ? '' : '  ・  ${stage.requiredTool}'}',
                                 style: const TextStyle(
@@ -168,3 +183,21 @@ class StagePage extends StatelessWidget {
     );
   }
 }
+
+String _labelForCategory(JobCategory category) => switch (category) {
+  JobCategory.residentialElectrical => '住宅電気',
+  JobCategory.constructionManagement => '施工管理',
+  JobCategory.telecommunication ||
+  JobCategory.telecommunicationManagement => '通信',
+  JobCategory.industrialElectrical => '工場電気',
+  JobCategory.highVoltageFacility => '高圧設備',
+};
+
+IconData _iconForCategory(JobCategory category) => switch (category) {
+  JobCategory.residentialElectrical => Icons.home_rounded,
+  JobCategory.constructionManagement => Icons.assignment_rounded,
+  JobCategory.telecommunication || JobCategory.telecommunicationManagement =>
+    Icons.settings_input_antenna_rounded,
+  JobCategory.industrialElectrical ||
+  JobCategory.highVoltageFacility => Icons.electrical_services_rounded,
+};

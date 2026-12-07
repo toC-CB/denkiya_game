@@ -2,7 +2,6 @@ import '../models/mission_model.dart';
 
 class MissionRepository {
   static const missions = [
-
     // ==================
     // 照明交換
     // ==================
@@ -70,7 +69,6 @@ class MissionRepository {
     // ==================
     // コンセント交換
     // ==================
-
     MissionModel(
       id: 'outlet_001',
       stageId: 'outlet',
@@ -134,7 +132,6 @@ class MissionRepository {
     // ==================
     // 漏電調査
     // ==================
-
     MissionModel(
       id: 'leakage_001',
       stageId: 'leakage',
@@ -198,7 +195,6 @@ class MissionRepository {
     // ==================
     // エアコン専用回路施工
     // ==================
-
     MissionModel(
       id: 'aircon_001',
       stageId: 'aircon_circuit',
@@ -257,6 +253,195 @@ class MissionRepository {
       answer: '20A',
       rewardMoney: 10000,
       rewardExp: 400,
+    ),
+
+    // ==================
+    // 工程表作成
+    // ==================
+    MissionModel(
+      id: 'construction_management_schedule_001',
+      stageId: 'construction_management_schedule',
+      type: MissionType.select,
+      title: '工程表作成',
+      question: '工程表に示す情報として最も適切なものは？',
+      choices: ['作業の順序と期間', '作業員の趣味', '現場周辺の天気予報のみ'],
+      answer: '作業の順序と期間',
+      rewardMoney: 6000,
+      rewardExp: 200,
+    ),
+
+    MissionModel(
+      id: 'construction_management_schedule_002',
+      stageId: 'construction_management_schedule',
+      type: MissionType.select,
+      title: '工程表作成',
+      question: '先行作業が遅れた場合に行う対応は？',
+      choices: ['後続作業への影響を確認し工程を調整する', '工程表を確認せず作業を続ける', '関係者への共有を避ける'],
+      answer: '後続作業への影響を確認し工程を調整する',
+      rewardMoney: 6000,
+      rewardExp: 200,
+    ),
+
+    MissionModel(
+      id: 'construction_management_schedule_003',
+      stageId: 'construction_management_schedule',
+      type: MissionType.select,
+      title: '工程表作成',
+      question: '作業の前後関係を工程表に反映する目的は？',
+      choices: ['作業順序と着手条件を明確にする', '作業場所を毎日変更する', '必要な確認を省略する'],
+      answer: '作業順序と着手条件を明確にする',
+      rewardMoney: 6000,
+      rewardExp: 200,
+    ),
+
+    MissionModel(
+      id: 'construction_management_schedule_004',
+      stageId: 'construction_management_schedule',
+      type: MissionType.select,
+      title: '工程表作成',
+      question: '工程を調整するときに考慮するものは？',
+      choices: ['人員・資材・作業条件', '担当者の好みだけ', '完了後の予定だけ'],
+      answer: '人員・資材・作業条件',
+      rewardMoney: 6000,
+      rewardExp: 200,
+    ),
+
+    MissionModel(
+      id: 'construction_management_schedule_005',
+      stageId: 'construction_management_schedule',
+      type: MissionType.select,
+      title: '工程表作成',
+      question: '工程変更が決まったときの適切な対応は？',
+      choices: ['関係者へ変更内容を共有する', '記録せず口頭で済ませる', '古い工程表だけを現場に残す'],
+      answer: '関係者へ変更内容を共有する',
+      rewardMoney: 6000,
+      rewardExp: 200,
+    ),
+
+    // ==================
+    // 安全パトロール
+    // ==================
+    MissionModel(
+      id: 'construction_management_safety_patrol_001',
+      stageId: 'construction_management_safety_patrol',
+      type: MissionType.select,
+      title: '安全パトロール',
+      question: 'パトロール中に危険な作業を見つけた場合は？',
+      choices: ['作業を止めて安全を確保し、是正を確認する', 'そのまま作業を続けさせる', '危険箇所を記録しない'],
+      answer: '作業を止めて安全を確保し、是正を確認する',
+      rewardMoney: 5000,
+      rewardExp: 180,
+    ),
+
+    MissionModel(
+      id: 'construction_management_safety_patrol_002',
+      stageId: 'construction_management_safety_patrol',
+      type: MissionType.select,
+      title: '安全パトロール',
+      question: 'パトロールで優先して確認するものは？',
+      choices: ['作業場所の危険と安全対策', '作業員の私物', '休憩室の掲示物だけ'],
+      answer: '作業場所の危険と安全対策',
+      rewardMoney: 5000,
+      rewardExp: 180,
+    ),
+
+    MissionModel(
+      id: 'construction_management_safety_patrol_003',
+      stageId: 'construction_management_safety_patrol',
+      type: MissionType.select,
+      title: '安全パトロール',
+      question: '高所作業の安全確認として適切なものは？',
+      choices: ['作業床や墜落防止措置を確認する', '足場の状態を確認しない', '保護具を使用しない'],
+      answer: '作業床や墜落防止措置を確認する',
+      rewardMoney: 5000,
+      rewardExp: 180,
+    ),
+
+    MissionModel(
+      id: 'construction_management_safety_patrol_004',
+      stageId: 'construction_management_safety_patrol',
+      type: MissionType.select,
+      title: '安全パトロール',
+      question: '見つけた危険箇所の記録に含める内容は？',
+      choices: ['場所・状況・是正内容', '担当者の感想だけ', '記録した日付だけ'],
+      answer: '場所・状況・是正内容',
+      rewardMoney: 5000,
+      rewardExp: 180,
+    ),
+
+    MissionModel(
+      id: 'construction_management_safety_patrol_005',
+      stageId: 'construction_management_safety_patrol',
+      type: MissionType.select,
+      title: '安全パトロール',
+      question: '是正を依頼した後に行うことは？',
+      choices: ['改善されたことを確認する', '指摘した時点で確認を終える', '次回まで状況を放置する'],
+      answer: '改善されたことを確認する',
+      rewardMoney: 5000,
+      rewardExp: 180,
+    ),
+
+    // ==================
+    // 施工計画書確認
+    // ==================
+    MissionModel(
+      id: 'construction_management_plan_review_001',
+      stageId: 'construction_management_plan_review',
+      type: MissionType.select,
+      title: '施工計画書確認',
+      question: '施工計画書と現場条件が異なる場合は？',
+      choices: ['関係者と確認し、計画を修正してから着手する', '計画書を無視して作業する', '差異を記録せず作業を続ける'],
+      answer: '関係者と確認し、計画を修正してから着手する',
+      rewardMoney: 7000,
+      rewardExp: 250,
+    ),
+
+    MissionModel(
+      id: 'construction_management_plan_review_002',
+      stageId: 'construction_management_plan_review',
+      type: MissionType.select,
+      title: '施工計画書確認',
+      question: '施工計画書で確認する項目として適切なものは？',
+      choices: ['施工手順・品質・安全対策', '担当者の趣味', '現場と無関係な広告'],
+      answer: '施工手順・品質・安全対策',
+      rewardMoney: 7000,
+      rewardExp: 250,
+    ),
+
+    MissionModel(
+      id: 'construction_management_plan_review_003',
+      stageId: 'construction_management_plan_review',
+      type: MissionType.select,
+      title: '施工計画書確認',
+      question: '図面や仕様書に変更があった場合は？',
+      choices: ['最新版を確認し、施工計画との整合を取る', '旧版のまま作業する', '変更内容を関係者に知らせない'],
+      answer: '最新版を確認し、施工計画との整合を取る',
+      rewardMoney: 7000,
+      rewardExp: 250,
+    ),
+
+    MissionModel(
+      id: 'construction_management_plan_review_004',
+      stageId: 'construction_management_plan_review',
+      type: MissionType.select,
+      title: '施工計画書確認',
+      question: '施工手順を確認する主な目的は？',
+      choices: ['安全かつ計画どおりに作業できるか確認する', '書類のページ数を増やす', '確認作業を省略する'],
+      answer: '安全かつ計画どおりに作業できるか確認する',
+      rewardMoney: 7000,
+      rewardExp: 250,
+    ),
+
+    MissionModel(
+      id: 'construction_management_plan_review_005',
+      stageId: 'construction_management_plan_review',
+      type: MissionType.select,
+      title: '施工計画書確認',
+      question: '計画書の不明点や不整合を見つけた場合は？',
+      choices: ['着手前に担当者へ確認し、解決内容を反映する', '判断せず作業を進める', '不明点を残したまま承認する'],
+      answer: '着手前に担当者へ確認し、解決内容を反映する',
+      rewardMoney: 7000,
+      rewardExp: 250,
     ),
   ];
 }

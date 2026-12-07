@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class GameTheme {
   static const ink = Color(0xFF28243F);
@@ -17,6 +17,20 @@ class GameTheme {
   static const guildMuted = Color(0xFFCBD5E1);
   static const expStart = Color(0xFF38BDF8);
   static const expEnd = Color(0xFF06B6D4);
+
+  static LinearGradient expGradientFor(double progress) {
+    if (progress >= 0.95) {
+      return const LinearGradient(
+        colors: [Color(0xFFF97316), Color(0xFFFB923C)],
+      );
+    }
+
+    if (progress >= 0.8) {
+      return const LinearGradient(colors: [guildBorder, Color(0xFFF59E0B)]);
+    }
+
+    return const LinearGradient(colors: [expStart, expEnd]);
+  }
 
   static final light = ThemeData(
     useMaterial3: true,

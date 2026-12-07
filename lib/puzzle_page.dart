@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'game_theme.dart';
@@ -15,14 +15,23 @@ class PuzzlePage extends StatefulWidget {
 class _PuzzlePageState extends State<PuzzlePage> {
   String result = '';
   bool _completionStarted = false;
+  int _incorrectAttempts = 0;
 
   Future<void> success() async {
     if (_completionStarted) return;
     _completionStarted = true;
 
-    await context.read<PlayerProvider>().awardReward(money: 1000, exp: 50);
+    final evaluation = await context.read<PlayerProvider>().awardReward(
+      money: 1000,
+      exp: 50,
+      jobId: 'lighting',
+      incorrectAttempts: _incorrectAttempts,
+    );
 
     if (!mounted) return;
+    if (evaluation == null) {
+      throw StateError('案件評価が記録されませんでした。');
+    }
 
     setState(() {
       result = '正解！照明が点灯しました';
@@ -33,7 +42,9 @@ class _PuzzlePageState extends State<PuzzlePage> {
 
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => const RewardPage()),
+        MaterialPageRoute(
+          builder: (context) => RewardPage(evaluation: evaluation),
+        ),
       );
     });
   }
@@ -166,6 +177,7 @@ class _PuzzlePageState extends State<PuzzlePage> {
                     await success();
                   } else {
                     setState(() {
+                      _incorrectAttempts++;
                       result = 'まだ違うみたい。別のケーブルを試そう！';
                     });
                   }

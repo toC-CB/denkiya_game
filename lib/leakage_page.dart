@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'game_theme.dart';
@@ -15,6 +15,7 @@ class LeakagePage extends StatefulWidget {
 class _LeakagePageState extends State<LeakagePage> {
   String result = '';
   bool _completionStarted = false;
+  int _incorrectAttempts = 0;
 
   Future<void> selectAnswer(String answer) async {
     if (answer == 'B') {
@@ -23,16 +24,27 @@ class _LeakagePageState extends State<LeakagePage> {
         _completionStarted = true;
       });
 
-      await context.read<PlayerProvider>().awardReward(money: 5000, exp: 200);
+      final evaluation = await context.read<PlayerProvider>().awardReward(
+        money: 5000,
+        exp: 200,
+        jobId: 'leakage',
+        incorrectAttempts: _incorrectAttempts,
+      );
 
       if (!mounted) return;
+      if (evaluation == null) {
+        throw StateError('案件評価が記録されませんでした。');
+      }
 
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => const RewardPage()),
+        MaterialPageRoute(
+          builder: (context) => RewardPage(evaluation: evaluation),
+        ),
       );
     } else {
       setState(() {
+        _incorrectAttempts++;
         result = 'まだ異常回路じゃないみたい。別の回路を調べよう！';
       });
     }

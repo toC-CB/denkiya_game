@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'game_theme.dart';
+import 'models/job_evaluation_model.dart';
 import 'models/mission_model.dart';
 import 'providers/player_provider.dart';
 
@@ -17,12 +18,16 @@ class MissionPage extends StatefulWidget {
 class _MissionPageState extends State<MissionPage> {
   String? selectedAnswer;
   bool _isSubmitting = false;
+  int _incorrectAttempts = 0;
 
   Future<void> _submitAnswer() async {
     if (_isSubmitting || selectedAnswer == null) return;
 
     final success = selectedAnswer == widget.mission.answer;
     if (!success) {
+      setState(() {
+        _incorrectAttempts++;
+      });
       await showDialog<void>(
         context: context,
         builder: (_) => AlertDialog(
@@ -48,17 +53,22 @@ class _MissionPageState extends State<MissionPage> {
       _isSubmitting = true;
     });
 
-    await context.read<PlayerProvider>().awardReward(
+    final evaluation = await context.read<PlayerProvider>().awardReward(
       money: widget.mission.rewardMoney,
       exp: widget.mission.rewardExp,
+      jobId: widget.mission.stageId,
+      incorrectAttempts: _incorrectAttempts,
     );
 
     if (!context.mounted) return;
 
-    _showSuccessDialog();
+    if (evaluation == null) {
+      throw StateError('案件評価が記録されませんでした。');
+    }
+    _showSuccessDialog(evaluation);
   }
 
-  void _showSuccessDialog() {
+  void _showSuccessDialog(JobEvaluation evaluation) {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -67,7 +77,8 @@ class _MissionPageState extends State<MissionPage> {
         title: const Text('ミッションクリア！'),
         content: Text(
           '${widget.mission.rewardMoney}円と'
-          '${widget.mission.rewardExp} EXPを獲得！',
+          '${widget.mission.rewardExp} EXPを獲得！\n'
+          '案件評価：${evaluation.rank.name}',
           textAlign: TextAlign.center,
         ),
         actions: [

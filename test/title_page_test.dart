@@ -1,0 +1,113 @@
+import 'package:denkiya_game/main.dart';
+import 'package:denkiya_game/providers/player_provider.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<PlayerProvider> _createPlayerProvider() async {
+  SharedPreferences.setMockInitialValues({
+    'money': 24680,
+    'exp': 350,
+    'trust': 50,
+    'licenses': <String>['第二種電気工事士', '2級電気工事施工管理技士'],
+    'tools': <String>[],
+  });
+
+  final provider = PlayerProvider();
+  await provider.load();
+  return provider;
+}
+
+Widget _buildTitlePage(PlayerProvider provider) {
+  return ChangeNotifierProvider.value(
+    value: provider,
+    child: const DenkiyaApp(),
+  );
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('shows title, player summary, and navigation buttons', (
+    tester,
+  ) async {
+    final provider = await _createPlayerProvider();
+    await tester.pumpWidget(_buildTitlePage(provider));
+
+    expect(find.text('町の電気屋さん物語'), findsOneWidget);
+    expect(find.text('電気工事士から伝説の電工士へ'), findsOneWidget);
+    expect(find.text('レベル'), findsOneWidget);
+    expect(find.text('Lv 4'), findsOneWidget);
+    expect(find.text('所持金'), findsOneWidget);
+    expect(find.text('24680円'), findsOneWidget);
+    expect(find.text('ギルドランク'), findsOneWidget);
+    expect(find.text('取得資格数'), findsOneWidget);
+    expect(find.text('2件'), findsOneWidget);
+    expect(find.text('ゲーム開始'), findsOneWidget);
+    expect(find.text('資格一覧'), findsOneWidget);
+    expect(find.text('案件一覧'), findsOneWidget);
+    expect(find.text('工具ショップ'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    provider.dispose();
+  });
+
+  testWidgets('game start opens the existing HomePage', (tester) async {
+    final provider = await _createPlayerProvider();
+    await tester.pumpWidget(_buildTitlePage(provider));
+
+    await tester.tap(find.text('ゲーム開始'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('電工ギルド'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    provider.dispose();
+  });
+
+  testWidgets('title buttons open the existing feature pages', (tester) async {
+    final provider = await _createPlayerProvider();
+    await tester.pumpWidget(_buildTitlePage(provider));
+
+    await tester.ensureVisible(find.text('資格一覧'));
+    await tester.tap(find.text('資格一覧'));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('資格一覧'),
+      ),
+      findsOneWidget,
+    );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('案件一覧'));
+    await tester.tap(find.text('案件一覧'));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('現場クエスト'),
+      ),
+      findsOneWidget,
+    );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('工具ショップ'));
+    await tester.tap(find.text('工具ショップ'));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('工具ショップ'),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    provider.dispose();
+  });
+}
