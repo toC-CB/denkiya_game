@@ -9,6 +9,7 @@ Future<PlayerProvider> _createPlayerProvider() async {
   SharedPreferences.setMockInitialValues({
     'money': 24680,
     'exp': 350,
+    'stamina': 74,
     'trust': 50,
     'licenses': <String>['第二種電気工事士', '2級電気工事施工管理技士'],
     'tools': <String>[],
@@ -32,29 +33,37 @@ void main() {
   testWidgets('shows title, status bar, shortcuts, and bottom navigation', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(400, 650);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     final provider = await _createPlayerProvider();
     await tester.pumpWidget(_buildTitlePage(provider));
 
     expect(find.text('町の電気屋さん物語'), findsOneWidget);
-    expect(find.text('電気工事士から伝説の電工士へ'), findsOneWidget);
-    expect(find.text('Lv'), findsOneWidget);
+    expect(find.text('電気工事士から伝説の電工へ'), findsOneWidget);
+    expect(find.text('レベル'), findsOneWidget);
     expect(find.text('Lv 4'), findsOneWidget);
     expect(find.text('所持金'), findsOneWidget);
     expect(find.text('24680円'), findsOneWidget);
-    expect(find.text('ギルドランク'), findsOneWidget);
-    expect(find.text('取得資格数'), findsOneWidget);
+    expect(find.text('体力'), findsOneWidget);
+    expect(find.text('74/100'), findsOneWidget);
+    expect(find.text('保有資格'), findsOneWidget);
     expect(find.text('2件'), findsOneWidget);
     expect(find.text('⚡ 現場へ ⚡'), findsOneWidget);
     expect(find.text('資格一覧'), findsOneWidget);
     expect(find.text('施工管理'), findsOneWidget);
     expect(find.text('工具ショップ'), findsOneWidget);
-    expect(find.text('通信の仕事'), findsOneWidget);
+    expect(find.text('通信案件'), findsOneWidget);
     expect(find.text('最近の出来事'), findsOneWidget);
     expect(find.text('ホーム'), findsOneWidget);
     expect(find.text('案件'), findsOneWidget);
     expect(find.text('資格'), findsOneWidget);
     expect(find.text('工具'), findsOneWidget);
     expect(find.text('プロフィール'), findsOneWidget);
+
+    expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox.shrink());
     provider.dispose();
@@ -110,8 +119,8 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('通信の仕事'));
-    await tester.tap(find.text('通信の仕事'));
+    await tester.ensureVisible(find.text('通信案件'));
+    await tester.tap(find.text('通信案件'));
     await tester.pumpAndSettle();
     expect(
       find.descendant(of: find.byType(AppBar), matching: find.text('現場クエスト')),

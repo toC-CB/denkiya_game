@@ -21,6 +21,32 @@ class TitlePage extends StatelessWidget {
     final recentEvaluations = player.player.evaluationHistory.reversed
         .take(3)
         .toList(growable: false);
+    final shortcuts = [
+      _ShortcutActionData(
+        label: '資格一覧',
+        icon: Icons.menu_book_rounded,
+        accentColor: const Color(0xFF3BCBFF),
+        onTap: () => _pushPage(context, const QualificationPage()),
+      ),
+      _ShortcutActionData(
+        label: '施工管理',
+        icon: Icons.assignment_rounded,
+        accentColor: const Color(0xFF50E2C2),
+        onTap: () => _pushPage(context, const StagePage()),
+      ),
+      _ShortcutActionData(
+        label: '工具ショップ',
+        icon: Icons.handyman_rounded,
+        accentColor: const Color(0xFFFFCF5A),
+        onTap: () => _pushPage(context, const ToolShopPage()),
+      ),
+      _ShortcutActionData(
+        label: '通信案件',
+        icon: Icons.cell_tower_rounded,
+        accentColor: const Color(0xFFD787FF),
+        onTap: () => _pushPage(context, const StagePage()),
+      ),
+    ];
 
     return Scaffold(
       extendBody: true,
@@ -30,7 +56,7 @@ class TitlePage extends StatelessWidget {
         children: [
           Positioned.fill(
             child: Image.asset(
-              'assets/images/title_background.jpg',
+              'assets/images/home_reference_background.png',
               fit: BoxFit.cover,
             ),
           ),
@@ -41,106 +67,48 @@ class TitlePage extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Color(0xB8142032),
-                    Color(0x99121D2D),
-                    Color(0xD9101927),
+                    Color(0xA60D1A2C),
+                    Color(0xA6101B2B),
+                    Color(0xD90B1523),
                   ],
-                  stops: [0, 0.52, 1],
+                  stops: [0, 0.48, 1],
                 ),
               ),
             ),
           ),
           SafeArea(
             bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 82),
-              child: Column(
-                children: [
-                  const _TitleBrand(),
-                  const SizedBox(height: 8),
-                  _TopStatusBar(player: player),
-                  const SizedBox(height: 4),
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final circleSize = math.min(
-                          236.0,
-                          math.min(
-                            constraints.maxWidth * 0.56,
-                            constraints.maxHeight * 0.86,
-                          ),
-                        );
-                        final railWidth =
-                            (constraints.maxWidth - circleSize) / 2;
-
-                        return Stack(
-                          children: [
-                            Positioned(
-                              left: 0,
-                              top: 0,
-                              bottom: 0,
-                              width: railWidth,
-                              child: _ShortcutRail(
-                                actions: [
-                                  _ShortcutActionData(
-                                    label: '資格一覧',
-                                    icon: Icons.menu_book_rounded,
-                                    onTap: () => _pushPage(
-                                      context,
-                                      const QualificationPage(),
-                                    ),
-                                  ),
-                                  _ShortcutActionData(
-                                    label: '施工管理',
-                                    icon: Icons.assignment_rounded,
-                                    onTap: () =>
-                                        _pushPage(context, const StagePage()),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Positioned(
-                              right: 0,
-                              top: 0,
-                              bottom: 0,
-                              width: railWidth,
-                              child: _ShortcutRail(
-                                actions: [
-                                  _ShortcutActionData(
-                                    label: '工具ショップ',
-                                    icon: Icons.handyman_rounded,
-                                    onTap: () => _pushPage(
-                                      context,
-                                      const ToolShopPage(),
-                                    ),
-                                  ),
-                                  _ShortcutActionData(
-                                    label: '通信の仕事',
-                                    icon: Icons.cell_tower_rounded,
-                                    onTap: () =>
-                                        _pushPage(context, const StagePage()),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Center(
-                              child: SizedBox(
-                                width: circleSize,
-                                height: circleSize,
-                                child: _MainStageButton(
-                                  onTap: () =>
-                                      _pushPage(context, const StagePage()),
-                                ),
-                              ),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 96),
+                  child: Column(
+                    children: [
+                      _TopStatusBar(player: player),
+                      const SizedBox(height: 12),
+                      const _TitleBrand(),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: math.min(
+                          258.0,
+                          (constraints.maxWidth - 24) * 0.7,
+                        ),
+                        height: math.min(
+                          258.0,
+                          (constraints.maxWidth - 24) * 0.7,
+                        ),
+                        child: _MainStageButton(
+                          onTap: () => _pushPage(context, const StagePage()),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _ShortcutGrid(actions: shortcuts),
+                      const SizedBox(height: 12),
+                      _RecentActivity(evaluations: recentEvaluations),
+                    ],
                   ),
-                  _RecentActivity(evaluations: recentEvaluations),
-                ],
-              ),
+                );
+              },
             ),
           ),
         ],
@@ -202,38 +170,47 @@ class _TitleBrand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        const Icon(
-          Icons.electrical_services_rounded,
-          color: GameTheme.guildBorder,
-          size: 25,
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xD9101D30),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: GameTheme.guildBorder.withValues(alpha: 0.62),
         ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                '町の電気屋さん物語',
-                style: TextStyle(
-                  color: GameTheme.guildText,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              const Text(
-                '電気工事士から伝説の電工士へ',
-                style: TextStyle(
-                  color: GameTheme.guildMuted,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black45,
+            blurRadius: 12,
+            offset: Offset(0, 4),
           ),
-        ),
-      ],
+        ],
+      ),
+      child: Column(
+        children: [
+          const Text(
+            '町の電気屋さん物語',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: GameTheme.guildText,
+              fontSize: 22,
+              fontWeight: FontWeight.w900,
+              shadows: [Shadow(color: Colors.black87, blurRadius: 6)],
+            ),
+          ),
+          const SizedBox(height: 3),
+          const Text(
+            '電気工事士から伝説の電工へ',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Color(0xFFE0EAF5),
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -248,43 +225,54 @@ class _TopStatusBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 5),
       decoration: BoxDecoration(
-        color: GameTheme.guildBackground.withValues(alpha: 0.7),
+        color: const Color(0xE20C1A2C),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: GameTheme.guildText.withValues(alpha: 0.16)),
+        border: Border.all(
+          color: GameTheme.guildBorder.withValues(alpha: 0.55),
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black54,
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         children: [
           Expanded(
-            child: _StatusCell(label: 'Lv', value: 'Lv ${player.level}'),
-          ),
-          _statusDivider(),
-          Expanded(
-            child: _StatusCell(label: '所持金', value: '${player.money}円'),
-          ),
-          _statusDivider(),
-          Expanded(
             child: _StatusCell(
-              label: 'ギルドランク',
-              value: player.highestGuildRank.label,
+              label: 'レベル',
+              value: 'Lv ${player.level}',
+              icon: Icons.bolt_rounded,
             ),
           ),
-          _statusDivider(),
+          const SizedBox(width: 4),
           Expanded(
             child: _StatusCell(
-              label: '取得資格数',
+              label: '所持金',
+              value: '${player.money}円',
+              icon: Icons.paid_rounded,
+            ),
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: _StatusCell(
+              label: '体力',
+              value: '${player.stamina}/${player.maxStamina}',
+              icon: Icons.favorite_rounded,
+            ),
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: _StatusCell(
+              label: '保有資格',
               value: '${player.player.licenses.length}件',
+              icon: Icons.workspace_premium_rounded,
             ),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _statusDivider() {
-    return Container(
-      width: 1,
-      height: 28,
-      color: GameTheme.guildText.withValues(alpha: 0.2),
     );
   }
 }
@@ -292,27 +280,38 @@ class _TopStatusBar extends StatelessWidget {
 class _StatusCell extends StatelessWidget {
   final String label;
   final String value;
+  final IconData icon;
 
-  const _StatusCell({required this.label, required this.value});
+  const _StatusCell({
+    required this.label,
+    required this.value,
+    required this.icon,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 3),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 5),
+      decoration: BoxDecoration(
+        color: const Color(0xBA16273B),
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          Icon(icon, color: GameTheme.guildBorder, size: 17),
+          const SizedBox(height: 2),
           Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: GameTheme.guildMuted,
-              fontSize: 9,
+              fontSize: 8,
               fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: 2),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
@@ -320,7 +319,7 @@ class _StatusCell extends StatelessWidget {
               maxLines: 1,
               style: const TextStyle(
                 color: GameTheme.guildText,
-                fontSize: 12,
+                fontSize: 11,
                 fontWeight: FontWeight.w900,
               ),
             ),
@@ -334,90 +333,86 @@ class _StatusCell extends StatelessWidget {
 class _ShortcutActionData {
   final String label;
   final IconData icon;
+  final Color accentColor;
   final VoidCallback onTap;
 
   const _ShortcutActionData({
     required this.label,
     required this.icon,
+    required this.accentColor,
     required this.onTap,
   });
 }
 
-class _ShortcutRail extends StatelessWidget {
+class _ShortcutGrid extends StatelessWidget {
   final List<_ShortcutActionData> actions;
 
-  const _ShortcutRail({required this.actions});
+  const _ShortcutGrid({required this.actions});
 
   @override
   Widget build(BuildContext context) {
     return Column(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        for (final action in actions)
-          _ShortcutAction(
-            label: action.label,
-            icon: action.icon,
-            onTap: action.onTap,
+        for (var index = 0; index < actions.length; index += 2) ...[
+          if (index > 0) const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(child: _ShortcutAction(action: actions[index])),
+              const SizedBox(width: 8),
+              Expanded(child: _ShortcutAction(action: actions[index + 1])),
+            ],
           ),
+        ],
       ],
     );
   }
 }
 
 class _ShortcutAction extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final VoidCallback onTap;
+  final _ShortcutActionData action;
 
-  const _ShortcutAction({
-    required this.label,
-    required this.icon,
-    required this.onTap,
-  });
+  const _ShortcutAction({required this.action});
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: GameTheme.guildBackground.withValues(alpha: 0.78),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: GameTheme.guildBorder.withValues(alpha: 0.85),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: GameTheme.guildBorder.withValues(alpha: 0.2),
-                    blurRadius: 10,
-                  ),
-                ],
-              ),
-              child: Icon(icon, color: GameTheme.guildText, size: 21),
+      onTap: action.onTap,
+      borderRadius: BorderRadius.circular(13),
+      child: Container(
+        height: 72,
+        padding: const EdgeInsets.symmetric(horizontal: 11),
+        decoration: BoxDecoration(
+          color: const Color(0xE2101B2B),
+          borderRadius: BorderRadius.circular(13),
+          border: Border.all(color: action.accentColor, width: 1.4),
+          boxShadow: [
+            BoxShadow(
+              color: action.accentColor.withValues(alpha: 0.18),
+              blurRadius: 12,
             ),
-            const SizedBox(height: 5),
-            SizedBox(
-              width: double.infinity,
+          ],
+        ),
+        child: Row(
+          children: [
+            Icon(action.icon, color: action.accentColor, size: 27),
+            const SizedBox(width: 9),
+            Expanded(
               child: Text(
-                label,
-                textAlign: TextAlign.center,
+                action.label,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: GameTheme.guildText,
-                  fontSize: 9,
-                  fontWeight: FontWeight.w800,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
                   shadows: [Shadow(color: Colors.black87, blurRadius: 4)],
                 ),
               ),
+            ),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: action.accentColor,
+              size: 19,
             ),
           ],
         ),
@@ -508,75 +503,84 @@ class _RecentActivity extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: GameTheme.guildBackground.withValues(alpha: 0.76),
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: GameTheme.guildText.withValues(alpha: 0.2)),
+        color: const Color(0xE20C192A),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: GameTheme.guildBorder.withValues(alpha: 0.54),
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black45,
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.history_rounded,
-            color: GameTheme.guildBorder,
-            size: 17,
+          Row(
+            children: [
+              const Icon(
+                Icons.history_rounded,
+                color: GameTheme.guildBorder,
+                size: 19,
+              ),
+              const SizedBox(width: 7),
+              const Text(
+                '最近の出来事',
+                style: TextStyle(
+                  color: GameTheme.guildText,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '${math.min(evaluations.length, 3)}件',
+                style: const TextStyle(
+                  color: GameTheme.guildMuted,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 6),
-          const Text(
-            '最近の出来事',
-            style: TextStyle(
-              color: GameTheme.guildText,
-              fontSize: 10,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            width: 1,
-            height: 24,
-            color: GameTheme.guildText.withValues(alpha: 0.25),
-          ),
-          const SizedBox(width: 6),
-          Expanded(
-            child: evaluations.isEmpty
-                ? const Text(
-                    'まだ出来事はありません',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: GameTheme.guildMuted, fontSize: 10),
-                  )
-                : Row(
-                    children: [
-                      for (
-                        var index = 0;
-                        index < evaluations.length;
-                        index++
-                      ) ...[
-                        if (index > 0)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 3),
-                            child: Text(
-                              '·',
-                              style: TextStyle(color: GameTheme.guildMuted),
-                            ),
-                          ),
-                        Expanded(
-                          child: Text(
-                            '案件完了 ${evaluations[index].rank.name}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: GameTheme.guildMuted,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
+          const Divider(color: Color(0x446F879F), height: 15),
+          if (evaluations.isEmpty)
+            const Text(
+              'まだ出来事はありません',
+              style: TextStyle(color: GameTheme.guildMuted, fontSize: 11),
+            )
+          else
+            for (final evaluation in evaluations.take(3))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.emoji_events_rounded,
+                      color: GameTheme.guildBorder,
+                      size: 16,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '案件をクリアしました（評価：${evaluation.rank.name}）',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFFE0EAF5),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
                         ),
-                      ],
-                    ],
-                  ),
-          ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
         ],
       ),
     );
