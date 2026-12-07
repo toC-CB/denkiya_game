@@ -39,6 +39,14 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final provider = await _createPlayerProvider();
+    for (final incorrectAttempts in [1, 0, 2]) {
+      await provider.awardReward(
+        money: 0,
+        exp: 0,
+        jobId: 'lighting',
+        incorrectAttempts: incorrectAttempts,
+      );
+    }
     await tester.pumpWidget(_buildTitlePage(provider));
 
     expect(find.text('町の電気屋さん物語'), findsNWidgets(2));
@@ -61,6 +69,10 @@ void main() {
     expect(find.text('資格'), findsOneWidget);
     expect(find.text('工具'), findsOneWidget);
     expect(find.text('プロフィール'), findsOneWidget);
+    expect(find.text('作業報告書'), findsOneWidget);
+    expect(find.text('資格を取得'), findsNWidgets(2));
+    expect(find.text('案件クリア'), findsNWidgets(3));
+    expect(find.text('評価Aを獲得'), findsOneWidget);
 
     final background = tester.widget<Image>(
       find.byKey(const ValueKey('home-background')),
@@ -131,6 +143,26 @@ void main() {
       lessThan(tester.view.physicalSize.height - 60),
     );
     expect(qualificationRect.center.dy, lessThan(constructionRect.center.dy));
+
+    final reportRect = tester.getRect(
+      find.byKey(const ValueKey('recent-activity-report')),
+    );
+    expect(reportRect.center.dx, greaterThan(200));
+    expect(reportRect.width / reportRect.height, closeTo(210 / 297, 0.01));
+    final reportPaper = tester.widget<Container>(
+      find.byKey(const ValueKey('recent-activity-paper')),
+    );
+    expect(
+      (reportPaper.decoration! as BoxDecoration).color,
+      const Color(0xFFFFFDF7),
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('recent-activity-binder-rings')),
+        matching: find.byType(Container),
+      ),
+      findsNWidgets(4),
+    );
 
     expect(tester.takeException(), isNull);
 

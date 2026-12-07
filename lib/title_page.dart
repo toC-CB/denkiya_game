@@ -21,6 +21,9 @@ class TitlePage extends StatelessWidget {
     final recentEvaluations = player.player.evaluationHistory.reversed
         .take(3)
         .toList(growable: false);
+    final recentQualifications = player.player.licenses.reversed
+        .take(2)
+        .toList(growable: false);
     final shortcuts = [
       _ShortcutActionData(
         label: '資格一覧',
@@ -131,7 +134,10 @@ class TitlePage extends StatelessWidget {
                       SizedBox(height: 24),
                       _ShortcutGrid(actions: shortcuts),
                       const SizedBox(height: 12),
-                      _RecentActivity(evaluations: recentEvaluations),
+                      _RecentActivity(
+                        evaluations: recentEvaluations,
+                        qualifications: recentQualifications,
+                      ),
                     ],
                   ),
                 );
@@ -467,12 +473,22 @@ class _HomeCharacter extends StatelessWidget {
       key: const ValueKey('home-character-frame'),
       height: height,
       width: double.infinity,
-      child: FittedBox(
-        fit: BoxFit.cover,
-        child: Image.asset(
-          'assets/images/home_character.png',
-          key: const ValueKey('home-character-image'),
-          semanticLabel: '若手電気工事士',
+      child: Center(
+        child: ClipRect(
+          key: const ValueKey('home-character-crop'),
+          child: SizedBox(
+            width: height * 0.68,
+            height: height,
+            child: FittedBox(
+              fit: BoxFit.cover,
+              alignment: Alignment.topCenter,
+              child: Image.asset(
+                'assets/images/home_character.png',
+                key: const ValueKey('home-character-image'),
+                semanticLabel: '若手電気工事士',
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -512,91 +528,275 @@ class _StageButton extends StatelessWidget {
 
 class _RecentActivity extends StatelessWidget {
   final List<JobEvaluation> evaluations;
+  final List<String> qualifications;
 
-  const _RecentActivity({required this.evaluations});
+  const _RecentActivity({
+    required this.evaluations,
+    required this.qualifications,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0xE20C192A),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: GameTheme.guildBorder.withValues(alpha: 0.54),
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black45,
-            blurRadius: 12,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.history_rounded,
-                color: GameTheme.guildBorder,
-                size: 19,
-              ),
-              const SizedBox(width: 7),
-              const Text(
-                '最近の出来事',
-                style: TextStyle(
-                  color: GameTheme.guildText,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              const Spacer(),
-              Text(
-                '${math.min(evaluations.length, 3)}件',
-                style: const TextStyle(
-                  color: GameTheme.guildMuted,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-          const Divider(color: Color(0x446F879F), height: 15),
-          if (evaluations.isEmpty)
-            const Text(
-              'まだ出来事はありません',
-              style: TextStyle(color: GameTheme.guildMuted, fontSize: 11),
-            )
-          else
-            for (final evaluation in evaluations.take(3))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.emoji_events_rounded,
-                      color: GameTheme.guildBorder,
-                      size: 16,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '案件をクリアしました（評価：${evaluation.rank.name}）',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFFE0EAF5),
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                        ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final reportWidth = math.min(260.0, constraints.maxWidth * 0.7);
+        final hasRecords = qualifications.isNotEmpty || evaluations.isNotEmpty;
+
+        return Align(
+          alignment: Alignment.centerRight,
+          child: SizedBox(
+            width: reportWidth,
+            child: AspectRatio(
+              key: const ValueKey('recent-activity-report'),
+              aspectRatio: 210 / 297,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    left: 18,
+                    child: Container(
+                      key: const ValueKey('recent-activity-paper'),
+                      padding: const EdgeInsets.fromLTRB(28, 18, 14, 12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFFDF7),
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(color: const Color(0xFFC9C2B2)),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Colors.black38,
+                            blurRadius: 12,
+                            offset: Offset(0, 5),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.assignment_rounded,
+                                color: Color(0xFF244260),
+                                size: 20,
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      '作業報告書',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: Color(0xFF263746),
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                    Text(
+                                      '電気工事会社 / 現場記録',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: Colors.blueGrey.shade600,
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const Divider(color: Color(0xFFBAC6CB), height: 18),
+                          Row(
+                            children: [
+                              const Expanded(
+                                child: Text(
+                                  '最近の出来事',
+                                  key: ValueKey('recent-activity-title'),
+                                  style: TextStyle(
+                                    color: Color(0xFF263746),
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                '${math.min(qualifications.length + evaluations.length, 5)}件',
+                                style: const TextStyle(
+                                  color: Color(0xFF65737B),
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          if (!hasRecords)
+                            const Expanded(
+                              child: Center(
+                                child: Text(
+                                  '作業記録はありません',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: Color(0xFF65737B),
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ),
+                            )
+                          else ...[
+                            if (qualifications.isNotEmpty) ...[
+                              const _ReportSectionLabel(label: '資格取得'),
+                              for (final qualification in qualifications)
+                                _ReportRecord(
+                                  icon: Icons.workspace_premium_rounded,
+                                  title: '資格を取得',
+                                  detail: qualification,
+                                ),
+                            ],
+                            if (evaluations.isNotEmpty) ...[
+                              const _ReportSectionLabel(label: '現場実績'),
+                              for (final evaluation in evaluations)
+                                _ReportRecord(
+                                  icon: Icons.task_alt_rounded,
+                                  title: '案件クリア',
+                                  detail: '評価${evaluation.rank.name}を獲得',
+                                ),
+                            ],
+                            const Spacer(),
+                          ],
+                          const Divider(color: Color(0xFFBAC6CB), height: 16),
+                          const Text(
+                            '安全第一 ・ 作業記録',
+                            style: TextStyle(
+                              color: Color(0xFF65737B),
+                              fontSize: 9,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                  Positioned(
+                    left: 1,
+                    top: 16,
+                    bottom: 16,
+                    width: 18,
+                    child: Column(
+                      key: const ValueKey('recent-activity-binder-rings'),
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        for (var index = 0; index < 4; index++)
+                          Container(
+                            width: 15,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                begin: Alignment.centerLeft,
+                                end: Alignment.centerRight,
+                                colors: [
+                                  Color(0xFF75818A),
+                                  Color(0xFFF2F4F4),
+                                  Color(0xFF9BA5AA),
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(9),
+                              border: Border.all(
+                                color: const Color(0xFF69757B),
+                              ),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Colors.black26,
+                                  blurRadius: 2,
+                                  offset: Offset(1, 1),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ReportSectionLabel extends StatelessWidget {
+  final String label;
+
+  const _ReportSectionLabel({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 2),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: Color(0xFF64737B),
+          fontSize: 9,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+    );
+  }
+}
+
+class _ReportRecord extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String detail;
+
+  const _ReportRecord({
+    required this.icon,
+    required this.title,
+    required this.detail,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: const Color(0xFF3B7A67), size: 15),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFF263746),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                Text(
+                  detail,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFF4F5F67),
+                    fontSize: 9,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
