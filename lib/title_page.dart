@@ -29,16 +29,16 @@ class TitlePage extends StatelessWidget {
         onTap: () => _pushPage(context, const QualificationPage()),
       ),
       _ShortcutActionData(
-        label: '施工管理',
-        icon: Icons.assignment_rounded,
-        accentColor: const Color(0xFF50E2C2),
-        onTap: () => _pushPage(context, const StagePage()),
-      ),
-      _ShortcutActionData(
         label: '工具ショップ',
         icon: Icons.handyman_rounded,
         accentColor: const Color(0xFFFFCF5A),
         onTap: () => _pushPage(context, const ToolShopPage()),
+      ),
+      _ShortcutActionData(
+        label: '施工管理',
+        icon: Icons.assignment_rounded,
+        accentColor: const Color(0xFF50E2C2),
+        onTap: () => _pushPage(context, const StagePage()),
       ),
       _ShortcutActionData(
         label: '通信案件',
@@ -56,7 +56,8 @@ class TitlePage extends StatelessWidget {
         children: [
           Positioned.fill(
             child: Image.asset(
-              'assets/images/home_reference_background.png',
+              'assets/images/title_background.jpg',
+              key: const ValueKey('home-background'),
               fit: BoxFit.cover,
             ),
           ),
@@ -89,14 +90,13 @@ class TitlePage extends StatelessWidget {
                       const _TitleBrand(),
                       const SizedBox(height: 12),
                       SizedBox(
-                        width: math.min(
-                          258.0,
-                          (constraints.maxWidth - 24) * 0.7,
-                        ),
-                        height: math.min(
-                          258.0,
-                          (constraints.maxWidth - 24) * 0.7,
-                        ),
+                        key: const ValueKey('title-main-stage-button'),
+                        width:
+                            math.min(258.0, (constraints.maxWidth - 24) * 0.7) *
+                            0.6,
+                        height:
+                            math.min(258.0, (constraints.maxWidth - 24) * 0.7) *
+                            0.6,
                         child: _MainStageButton(
                           onTap: () => _pushPage(context, const StagePage()),
                         ),
@@ -223,56 +223,38 @@ class _TopStatusBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 5),
+      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 5),
       decoration: BoxDecoration(
         color: const Color(0xE20C1A2C),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: GameTheme.guildBorder.withValues(alpha: 0.55),
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black54,
-            blurRadius: 12,
-            offset: Offset(0, 4),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(11),
+        border: Border.all(color: GameTheme.guildBorder.withValues(alpha: 0.5)),
       ),
       child: Row(
         children: [
           Expanded(
-            child: _StatusCell(
-              label: 'レベル',
-              value: 'Lv ${player.level}',
-              icon: Icons.bolt_rounded,
-            ),
+            child: _StatusCell(label: 'Lv', value: 'Lv ${player.level}'),
           ),
-          const SizedBox(width: 4),
+          _statusDivider(),
           Expanded(
-            child: _StatusCell(
-              label: '所持金',
-              value: '${player.money}円',
-              icon: Icons.paid_rounded,
-            ),
+            child: _StatusCell(label: '所持金', value: '${player.money}円'),
           ),
-          const SizedBox(width: 4),
+          _statusDivider(),
           Expanded(
             child: _StatusCell(
               label: '体力',
               value: '${player.stamina}/${player.maxStamina}',
-              icon: Icons.favorite_rounded,
-            ),
-          ),
-          const SizedBox(width: 4),
-          Expanded(
-            child: _StatusCell(
-              label: '保有資格',
-              value: '${player.player.licenses.length}件',
-              icon: Icons.workspace_premium_rounded,
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _statusDivider() {
+    return Container(
+      width: 1,
+      height: 22,
+      color: GameTheme.guildText.withValues(alpha: 0.22),
     );
   }
 }
@@ -280,48 +262,34 @@ class _TopStatusBar extends StatelessWidget {
 class _StatusCell extends StatelessWidget {
   final String label;
   final String value;
-  final IconData icon;
 
-  const _StatusCell({
-    required this.label,
-    required this.value,
-    required this.icon,
-  });
+  const _StatusCell({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 5),
-      decoration: BoxDecoration(
-        color: const Color(0xBA16273B),
-        borderRadius: BorderRadius.circular(9),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: GameTheme.guildBorder, size: 17),
-          const SizedBox(height: 2),
           Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: GameTheme.guildMuted,
-              fontSize: 8,
+              fontSize: 9,
               fontWeight: FontWeight.w700,
             ),
           ),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              value,
-              maxLines: 1,
-              style: const TextStyle(
-                color: GameTheme.guildText,
-                fontSize: 11,
-                fontWeight: FontWeight.w900,
-              ),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: GameTheme.guildText,
+              fontSize: 11,
+              fontWeight: FontWeight.w900,
             ),
           ),
         ],
