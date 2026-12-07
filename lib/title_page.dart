@@ -82,29 +82,29 @@ class TitlePage extends StatelessWidget {
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final characterHeight = math.min(
-                  250.0,
-                  constraints.maxHeight * 0.34,
+                  900.0,
+                  constraints.maxHeight * 0.36,
                 );
                 final stageButtonSize = math.min(
-                  280.0,
-                  (constraints.maxWidth - 24) * 0.5,
+                  180.0,
+                  (constraints.maxWidth - 24) * 0.34,
                 );
 
                 return SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 96),
+                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 72),
                   child: Column(
                     children: [
                       _TopStatusBar(player: player),
                       const SizedBox(height: 12),
                       const _TitleBrand(),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 4),
                       _HomeCharacter(height: characterHeight),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 0),
                       _StageButton(
                         size: stageButtonSize,
                         onTap: () => _pushPage(context, const StagePage()),
                       ),
-                      SizedBox(height: constraints.maxHeight * 0.12),
+                      SizedBox(height: 24),
                       _ShortcutGrid(actions: shortcuts),
                       const SizedBox(height: 12),
                       _RecentActivity(evaluations: recentEvaluations),
@@ -440,12 +440,16 @@ class _HomeCharacter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
+      key: const ValueKey('home-character-frame'),
       height: height,
-      child: Image.asset(
-        'assets/images/home_character.png',
-        key: const ValueKey('home-character-image'),
-        fit: BoxFit.contain,
-        semanticLabel: '若手電気工事士',
+      width: double.infinity,
+      child: FittedBox(
+        fit: BoxFit.cover,
+        child: Image.asset(
+          'assets/images/home_character.png',
+          key: const ValueKey('home-character-image'),
+          semanticLabel: '若手電気工事士',
+        ),
       ),
     );
   }

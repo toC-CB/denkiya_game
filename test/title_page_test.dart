@@ -78,7 +78,15 @@ void main() {
       (character.image as AssetImage).assetName,
       'assets/images/home_character.png',
     );
-    expect(character.fit, BoxFit.contain);
+    final characterFrame = tester.widget<FittedBox>(
+      find
+          .ancestor(
+            of: find.byKey(const ValueKey('home-character-image')),
+            matching: find.byType(FittedBox),
+          )
+          .first,
+    );
+    expect(characterFrame.fit, BoxFit.cover);
 
     final stageButtonImage = tester.widget<Image>(
       find.byKey(const ValueKey('stage-button-image')),
@@ -93,15 +101,15 @@ void main() {
       find.byKey(const ValueKey('title-brand-gradient')),
     );
     final characterRect = tester.getRect(
-      find.byKey(const ValueKey('home-character-image')),
+      find.byKey(const ValueKey('home-character-frame')),
     );
     final buttonRect = tester.getRect(
       find.byKey(const ValueKey('title-main-stage-button')),
     );
-    expect(buttonRect.width, closeTo(400 * 0.5 - 12, 0.5));
+    expect(buttonRect.width, closeTo((400 - 24) * 0.34, 0.5));
     expect(buttonRect.height, closeTo(buttonRect.width, 0.5));
     expect(titleRect.bottom, lessThan(characterRect.top));
-    expect(characterRect.bottom, lessThan(buttonRect.top));
+    expect(characterRect.bottom, lessThanOrEqualTo(buttonRect.top));
 
     final qualificationRect = tester.getRect(find.text('資格一覧'));
     final constructionRect = tester.getRect(find.text('施工管理'));
@@ -112,6 +120,10 @@ void main() {
     expect(constructionRect.center.dx, lessThan(200));
     expect(telecomRect.center.dx, greaterThan(200));
     expect(buttonRect.bottom, lessThan(qualificationRect.top));
+    expect(
+      qualificationRect.bottom,
+      lessThan(tester.view.physicalSize.height - 60),
+    );
     expect(qualificationRect.center.dy, lessThan(constructionRect.center.dy));
 
     expect(tester.takeException(), isNull);
