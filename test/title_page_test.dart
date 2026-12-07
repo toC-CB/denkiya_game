@@ -100,6 +100,9 @@ void main() {
     final titleRect = tester.getRect(
       find.byKey(const ValueKey('title-brand-gradient')),
     );
+    final characterStageStackRect = tester.getRect(
+      find.byKey(const ValueKey('home-character-stage-stack')),
+    );
     final characterRect = tester.getRect(
       find.byKey(const ValueKey('home-character-frame')),
     );
@@ -109,7 +112,10 @@ void main() {
     expect(buttonRect.width, closeTo((400 - 24) * 0.34, 0.5));
     expect(buttonRect.height, closeTo(buttonRect.width, 0.5));
     expect(titleRect.bottom, lessThan(characterRect.top));
-    expect(characterRect.bottom, lessThanOrEqualTo(buttonRect.top));
+    expect(characterRect.top, closeTo(characterStageStackRect.top + 80, 0.5));
+    expect(buttonRect.top, lessThan(characterRect.bottom));
+    expect(buttonRect.bottom, greaterThan(characterRect.top));
+    expect(buttonRect.bottom, closeTo(characterStageStackRect.bottom, 0.5));
 
     final qualificationRect = tester.getRect(find.text('資格一覧'));
     final constructionRect = tester.getRect(find.text('施工管理'));

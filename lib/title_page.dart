@@ -89,6 +89,7 @@ class TitlePage extends StatelessWidget {
                   180.0,
                   (constraints.maxWidth - 24) * 0.34,
                 );
+                final characterOffset = math.min(80.0, stageButtonSize);
 
                 return SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(12, 4, 12, 72),
@@ -98,11 +99,34 @@ class TitlePage extends StatelessWidget {
                       const SizedBox(height: 12),
                       const _TitleBrand(),
                       const SizedBox(height: 4),
-                      _HomeCharacter(height: characterHeight),
-                      const SizedBox(height: 0),
-                      _StageButton(
-                        size: stageButtonSize,
-                        onTap: () => _pushPage(context, const StagePage()),
+                      SizedBox(
+                        key: const ValueKey('home-character-stage-stack'),
+                        height: characterHeight + stageButtonSize,
+                        width: double.infinity,
+                        child: Stack(
+                          alignment: Alignment.bottomCenter,
+                          children: [
+                            Positioned(
+                              top: characterOffset,
+                              left: 0,
+                              right: 0,
+                              height: characterHeight,
+                              child: _HomeCharacter(height: characterHeight),
+                            ),
+                            Positioned(
+                              bottom: 0,
+                              left: 0,
+                              right: 0,
+                              child: Center(
+                                child: _StageButton(
+                                  size: stageButtonSize,
+                                  onTap: () =>
+                                      _pushPage(context, const StagePage()),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                       SizedBox(height: 24),
                       _ShortcutGrid(actions: shortcuts),
