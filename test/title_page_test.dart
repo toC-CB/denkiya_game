@@ -41,7 +41,8 @@ void main() {
     final provider = await _createPlayerProvider();
     await tester.pumpWidget(_buildTitlePage(provider));
 
-    expect(find.text('町の電気屋さん物語'), findsOneWidget);
+    expect(find.text('町の電気屋さん物語'), findsNWidgets(2));
+    expect(find.byKey(const ValueKey('title-brand-gradient')), findsOneWidget);
     expect(find.text('電気工事士から伝説の電工へ'), findsOneWidget);
     expect(find.text('Lv'), findsOneWidget);
     expect(find.text('Lv 4'), findsOneWidget);
@@ -74,8 +75,12 @@ void main() {
     final buttonRect = tester.getRect(
       find.byKey(const ValueKey('title-main-stage-button')),
     );
-    expect(buttonRect.width, closeTo(258 * 0.6, 0.5));
-    expect(buttonRect.height, closeTo(258 * 0.6, 0.5));
+    expect(buttonRect.width, closeTo(258 * 0.45, 0.5));
+    expect(buttonRect.height, closeTo(258 * 0.45, 0.5));
+    expect(
+      buttonRect.height,
+      lessThanOrEqualTo(tester.view.physicalSize.height * 0.25),
+    );
 
     final qualificationRect = tester.getRect(find.text('資格一覧'));
     final constructionRect = tester.getRect(find.text('施工管理'));

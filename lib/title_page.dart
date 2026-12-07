@@ -81,6 +81,13 @@ class TitlePage extends StatelessWidget {
             bottom: false,
             child: LayoutBuilder(
               builder: (context, constraints) {
+                final currentButtonSize =
+                    math.min(258.0, (constraints.maxWidth - 24) * 0.7) * 0.6;
+                final buttonSize = math.min(
+                  currentButtonSize * 0.75,
+                  constraints.maxHeight * 0.25,
+                );
+
                 return SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(12, 10, 12, 96),
                   child: Column(
@@ -91,12 +98,8 @@ class TitlePage extends StatelessWidget {
                       const SizedBox(height: 12),
                       SizedBox(
                         key: const ValueKey('title-main-stage-button'),
-                        width:
-                            math.min(258.0, (constraints.maxWidth - 24) * 0.7) *
-                            0.6,
-                        height:
-                            math.min(258.0, (constraints.maxWidth - 24) * 0.7) *
-                            0.6,
+                        width: buttonSize,
+                        height: buttonSize,
                         child: _MainStageButton(
                           onTap: () => _pushPage(context, const StagePage()),
                         ),
@@ -189,15 +192,55 @@ class _TitleBrand extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Text(
-            '町の電気屋さん物語',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: GameTheme.guildText,
-              fontSize: 22,
-              fontWeight: FontWeight.w900,
-              shadows: [Shadow(color: Colors.black87, blurRadius: 6)],
-            ),
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              ExcludeSemantics(
+                child: Text(
+                  '町の電気屋さん物語',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    foreground: Paint()
+                      ..style = PaintingStyle.stroke
+                      ..strokeWidth = 2.2
+                      ..color = const Color(0xFF30200A),
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                    shadows: const [
+                      Shadow(color: Color(0xCFFFF0A0), blurRadius: 10),
+                      Shadow(
+                        color: Colors.black87,
+                        offset: Offset(0, 3),
+                        blurRadius: 4,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              ShaderMask(
+                key: const ValueKey('title-brand-gradient'),
+                blendMode: BlendMode.srcIn,
+                shaderCallback: (bounds) => const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xFFFFF4B8),
+                    Color(0xFFFFD65E),
+                    Color(0xFFD88A18),
+                  ],
+                  stops: [0, 0.52, 1],
+                ).createShader(bounds),
+                child: const Text(
+                  '町の電気屋さん物語',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 3),
           const Text(
@@ -414,13 +457,13 @@ class _MainStageButton extends StatelessWidget {
             boxShadow: [
               BoxShadow(
                 color: GameTheme.guildBorder.withValues(alpha: 0.55),
-                blurRadius: 28,
-                spreadRadius: 4,
+                blurRadius: 16,
+                spreadRadius: 1,
               ),
               const BoxShadow(
                 color: Colors.black54,
-                blurRadius: 14,
-                offset: Offset(0, 8),
+                blurRadius: 7,
+                offset: Offset(0, 3),
               ),
             ],
           ),
@@ -430,9 +473,9 @@ class _MainStageButton extends StatelessWidget {
               const Icon(
                 Icons.electrical_services_rounded,
                 color: GameTheme.guildBackground,
-                size: 42,
+                size: 19,
               ),
-              const SizedBox(height: 5),
+              const SizedBox(height: 2),
               const FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
@@ -440,18 +483,9 @@ class _MainStageButton extends StatelessWidget {
                   maxLines: 1,
                   style: TextStyle(
                     color: GameTheme.guildBackground,
-                    fontSize: 24,
+                    fontSize: 11,
                     fontWeight: FontWeight.w900,
                   ),
-                ),
-              ),
-              const SizedBox(height: 3),
-              const Text(
-                '案件に挑戦',
-                style: TextStyle(
-                  color: GameTheme.guildBackground,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
                 ),
               ),
             ],
