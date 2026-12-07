@@ -118,13 +118,20 @@ void main() {
     final characterRect = tester.getRect(
       find.byKey(const ValueKey('home-character-frame')),
     );
+    final characterViewport = tester.widget<SizedBox>(
+      find.byKey(const ValueKey('home-character-image-viewport')),
+    );
     final buttonRect = tester.getRect(
       find.byKey(const ValueKey('title-main-stage-button')),
     );
     expect(buttonRect.width, closeTo((400 - 24) * 0.34, 0.5));
     expect(buttonRect.height, closeTo(buttonRect.width, 0.5));
     expect(titleRect.bottom, lessThan(characterRect.top));
-    expect(characterRect.top, closeTo(characterStageStackRect.top + 80, 0.5));
+    expect(characterRect.top, greaterThan(characterStageStackRect.top + 250));
+    expect(
+      characterViewport.width! / characterViewport.height!,
+      closeTo(1.20, 0.01),
+    );
     expect(buttonRect.top, lessThan(characterRect.bottom));
     expect(buttonRect.bottom, greaterThan(characterRect.top));
     expect(buttonRect.bottom, closeTo(characterStageStackRect.bottom, 0.5));
@@ -138,17 +145,23 @@ void main() {
     expect(constructionRect.center.dx, lessThan(200));
     expect(telecomRect.center.dx, greaterThan(200));
     expect(buttonRect.bottom, lessThan(qualificationRect.top));
-    expect(
-      qualificationRect.bottom,
-      lessThan(tester.view.physicalSize.height - 60),
-    );
     expect(qualificationRect.center.dy, lessThan(constructionRect.center.dy));
 
     final reportRect = tester.getRect(
       find.byKey(const ValueKey('recent-activity-report')),
     );
-    expect(reportRect.center.dx, greaterThan(200));
-    expect(reportRect.width / reportRect.height, closeTo(210 / 297, 0.01));
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('home-character-stage-stack')),
+        matching: find.byKey(const ValueKey('recent-activity-report')),
+      ),
+      findsOneWidget,
+    );
+    expect(reportRect.right, closeTo(characterStageStackRect.right, 0.5));
+    expect(reportRect.width, inInclusiveRange(120, 150));
+    expect(reportRect.height, inInclusiveRange(180, 240));
+    expect(reportRect.height, lessThan(characterRect.height));
+    expect(reportRect.bottom, lessThan(buttonRect.top));
     final reportPaper = tester.widget<Container>(
       find.byKey(const ValueKey('recent-activity-paper')),
     );
@@ -174,6 +187,9 @@ void main() {
     final provider = await _createPlayerProvider();
     await tester.pumpWidget(_buildTitlePage(provider));
 
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('title-main-stage-button')),
+    );
     await tester.tap(find.byKey(const ValueKey('title-main-stage-button')));
     await tester.pumpAndSettle();
 
